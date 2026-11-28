@@ -19,6 +19,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useAppStore, type ThemeMode } from '../lib/store';
+import { LANGUAGES, translate, useLanguageStore, useT, type Language } from '../i18n';
 import { deviceTimeZone, listTimeZones, resolveTimeZone, utcOffsetLabel } from '../lib/timezone';
 import {
   checkHealth,
@@ -280,13 +281,16 @@ export function MemoryStatusRow({
   );
 }
 
-const themeOptions: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-  { value: 'system', label: 'System', icon: Monitor },
+const themeOptions: { value: ThemeMode; icon: typeof Sun }[] = [
+  { value: 'light', icon: Sun },
+  { value: 'dark', icon: Moon },
+  { value: 'system', icon: Monitor },
 ];
 
 export function SettingsPage() {
+  const t = useT();
+  const language = useLanguageStore((s) => s.language);
+  const setLanguage = useLanguageStore((s) => s.setLanguage);
   const settings = useAppStore((s) => s.settings);
   const timeZones = useMemo(listTimeZones, []);
   const updateSettings = useAppStore((s) => s.updateSettings);
@@ -461,26 +465,43 @@ export function SettingsPage() {
         <header className="mb-6">
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
-              Settings
+              {t('settings.title')}
             </h1>
             {saved && (
               <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full" style={{
                 background: 'var(--color-accent-subtle)',
                 color: 'var(--color-success)',
               }}>
-                <Check size={12} /> Saved
+                <Check size={12} /> {t('settings.saved')}
               </span>
             )}
           </div>
           <p className="text-sm mt-2 max-w-2xl" style={{ color: 'var(--color-text-secondary)' }}>
-            App preferences — appearance, model defaults, keyboard shortcuts, and data management.
+            {t('settings.subtitle')}
           </p>
         </header>
 
         <div className="flex flex-col gap-4">
           {/* Appearance */}
-          <Section title="Appearance">
-            <SettingRow label="Theme" description="Choose how OpenJarvis looks">
+          <Section title={t('settings.appearance')}>
+            <SettingRow label={t('language.label')} description={t('language.description')}>
+              <select
+                aria-label={t('language.label')}
+                value={language}
+                onChange={(e) => { setLanguage(e.target.value as Language); showSaved(); }}
+                className="text-sm px-3 py-1.5 rounded-lg outline-none cursor-pointer"
+                style={{
+                  background: 'var(--color-bg-secondary)',
+                  color: 'var(--color-text)',
+                  border: '1px solid var(--color-border)',
+                }}
+              >
+                {LANGUAGES.map((lang) => (
+                  <option key={lang} value={lang}>{translate(lang, 'language.name')}</option>
+                ))}
+              </select>
+            </SettingRow>
+            <SettingRow label={t('settings.theme')} description={t('settings.themeDescription')}>
               <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-bg-secondary)' }}>
                 {themeOptions.map((opt) => {
                   const isActive = settings.theme === opt.value;
@@ -496,13 +517,13 @@ export function SettingsPage() {
                       }}
                     >
                       <opt.icon size={14} />
-                      {opt.label}
+                      {t(`settings.theme.${opt.value}`)}
                     </button>
                   );
                 })}
               </div>
             </SettingRow>
-            <SettingRow label="Font size">
+            <SettingRow label={t('settings.fontSize')}>
               <select
                 value={settings.fontSize}
                 onChange={(e) => { updateSettings({ fontSize: e.target.value as any }); showSaved(); }}
@@ -513,17 +534,17 @@ export function SettingsPage() {
                   border: '1px solid var(--color-border)',
                 }}
               >
-                <option value="small">Small</option>
-                <option value="default">Default</option>
-                <option value="large">Large</option>
+                <option value="small">{t('settings.fontSize.small')}</option>
+                <option value="default">{t('settings.fontSize.default')}</option>
+                <option value="large">{t('settings.fontSize.large')}</option>
               </select>
             </SettingRow>
             <SettingRow
-              label="Time zone"
-              description={`Dates and times in answers use this zone. Now: ${resolveTimeZone(settings.timeZone)} (${utcOffsetLabel(resolveTimeZone(settings.timeZone))})`}
+              label={t('settings.timeZone')}
+              description={t('settings.timeZoneDescription', { zone: resolveTimeZone(settings.timeZone), offset: utcOffsetLabel(resolveTimeZone(settings.timeZone)) })}
             >
               <select
-                aria-label="Time zone"
+                aria-label={t('settings.timeZone')}
                 value={settings.timeZone}
                 onChange={(e) => { updateSettings({ timeZone: e.target.value }); showSaved(); }}
                 className="text-sm px-3 py-1.5 rounded-lg outline-none cursor-pointer max-w-[14rem]"
@@ -533,7 +554,7 @@ export function SettingsPage() {
                   border: '1px solid var(--color-border)',
                 }}
               >
-                <option value="">Automatic ({deviceTimeZone()})</option>
+                <option value="">{t('settings.timeZoneAuto', { zone: deviceTimeZone() })}</option>
                 {timeZones.map((zone) => (
                   <option key={zone} value={zone}>{zone}</option>
                 ))}
