@@ -62,6 +62,23 @@ class TestDiscoverEngines:
         assert len(result) == 1
         assert result[0][0] == "healthy"
 
+    def test_allowed_limits_probed_engines(self) -> None:
+        _reg("cloudy", "cloudy")
+        _reg("localy", "localy")
+
+        cfg = JarvisConfig()
+        cfg.engine.allowed = ["cloudy"]
+        probed: list[str] = []
+
+        def _make(k, c):  # noqa: ANN001
+            probed.append(k)
+            return _FakeEngine(healthy=True)
+
+        with mock.patch("openjarvis.engine._discovery._make_engine", side_effect=_make):
+            result = discover_engines(cfg)
+        assert [k for k, _ in result] == ["cloudy"]
+        assert probed == ["cloudy"]
+
     def test_default_engine_first(self) -> None:
         _reg("a", "a")
         _reg("b", "b")

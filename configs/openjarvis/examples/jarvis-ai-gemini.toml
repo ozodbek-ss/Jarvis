@@ -3,8 +3,8 @@
 #   jarvis init --preset jarvis-ai-gemini --force
 #
 # Tuned for low-power laptops (e.g. Intel MacBook Air, 8 GB RAM, no GPU):
-# Gemini does the heavy thinking in the cloud; a small Ollama model is an
-# optional offline fallback.
+# Cloud-only: Gemini does all the thinking. Local models (Ollama) and the
+# NVIDIA NIM catalog are switched off via [engine] allowed below.
 #
 # Requirements:
 #   - Gemini API key from https://aistudio.google.com/apikey
@@ -12,10 +12,12 @@
 #       export GEMINI_API_KEY="..."
 #     or paste it in the GUI: Settings -> Cloud Models.
 #   - uv sync --extra inference-google
-#   - Optional offline fallback: install Ollama, then `ollama pull qwen3.5:2b`
 
 [engine]
 default = "cloud"
+# Only the cloud engine is used. To bring local models back later, remove
+# this line (or add "ollama") and install Ollama.
+allowed = ["cloud"]
 
 [intelligence]
 default_model = "gemini-3.5-flash-lite"   # Fast and cheap; open to new API keys
@@ -23,9 +25,6 @@ default_model = "gemini-3.5-flash-lite"   # Fast and cheap; open to new API keys
 # gemini-2.5-* models are closed to API keys created after late 2026.
 temperature = 0.6
 max_tokens = 2048
-
-# Offline fallback (switch [engine] default to "ollama" to use it):
-# default_model = "qwen3.5:2b"         # Fits in 8 GB RAM on CPU
 
 [agent]
 default_agent = "simple"

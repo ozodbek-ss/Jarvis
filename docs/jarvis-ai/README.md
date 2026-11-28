@@ -11,7 +11,7 @@ Asosiy kompyuter: MacBook Air 2018 (Intel Core i5, 2 yadro, 8 GB RAM, GPU yo'q).
 Bunday kompyuterda katta lokal modellar juda sekin ishlaydi, shuning uchun:
 
 - asosiy model: **Google Gemini** (`gemini-3.5-flash-lite`), bulutda;
-- ixtiyoriy oflayn zaxira: kichik Ollama modeli `qwen3.5:2b`;
+- lokal modellar (Ollama) hozircha butunlay o'chirilgan: JARVIS faqat bulutda ishlaydi;
 - MLX va Apple Foundation Models ishlatilmaydi (ular Apple Silicon talab qiladi).
 
 ## 1. O'rnatish (macOS, Intel)
@@ -68,16 +68,18 @@ audioni to'g'ridan-to'g'ri tushunadi va o'zbekchani lotin yozuvida qaytaradi.
 Alohida kalit kerak emas: o'sha `GEMINI_API_KEY` ishlatiladi. Internetsiz
 ishlash uchun `backend = "faster-whisper"` qilib qo'yish mumkin.
 
-## 4. Ixtiyoriy: oflayn zaxira model
+## 4. Lokal modellar (hozircha o'chirilgan)
 
-```bash
-brew install ollama
-ollama serve &              # yoki Ollama ilovasini oching
-ollama pull qwen3.5:2b
-```
+JARVIS AI hozir faqat Gemini bilan ishlaydi. Presetdagi `[engine] allowed = ["cloud"]`
+Ollama va NVIDIA NIM katalogini o'chiradi, web GUI esa lokal model oynalarini
+(Download, Local narx kartasi, Ollama sozlamalari) ko'rsatmaydi.
 
-Keyin `~/.openjarvis/config.toml` da `[engine] default = "ollama"` va
-`default_model = "qwen3.5:2b"` qilib qo'ying.
+Keyinchalik qayta yoqish uchun:
+
+1. `brew install ollama && ollama pull qwen3.5:2b`
+2. `~/.openjarvis/config.toml` da `allowed` qatoriga `"ollama"` qo'shing
+   (yoki qatorni o'chiring).
+3. GUI'ni `VITE_JARVIS_LOCAL_MODELS=1 uv run jarvis gui` bilan ishga tushiring.
 
 ## 5. OpenJarvis (upstream) yangilanishlarini olish
 

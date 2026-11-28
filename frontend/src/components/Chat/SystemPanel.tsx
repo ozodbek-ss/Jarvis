@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { LOCAL_MODELS_ENABLED } from '../../lib/features';
 import {
   Zap,
   Activity,
@@ -151,8 +152,8 @@ export function SystemPanel() {
             Cost Comparison
           </h4>
 
-          {/* Local */}
-          <div
+          {/* Local (hidden in cloud-only JARVIS AI builds) */}
+          {LOCAL_MODELS_ENABLED && (<div
             className="flex items-center gap-2 rounded-lg px-3 py-2 mb-2"
             style={{ background: 'var(--color-accent-subtle)', border: '1px solid var(--color-accent)' }}
           >
@@ -163,7 +164,7 @@ export function SystemPanel() {
             <div className="text-sm font-semibold" style={{ color: 'var(--color-success)' }}>
               ${(savings?.local_cost ?? 0).toFixed(4)}
             </div>
-          </div>
+          </div>)}
 
           {/* Cloud providers */}
           <div className="flex flex-col gap-1.5">

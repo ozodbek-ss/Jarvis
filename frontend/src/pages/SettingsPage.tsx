@@ -38,6 +38,7 @@ import {
   type MemoryStats,
 } from '../lib/api';
 import { isAutoUpdateDisabled, setAutoUpdateDisabled } from '../components/Desktop/UpdateChecker';
+import { LOCAL_MODELS_ENABLED } from '../lib/features';
 
 const CLOUD_KEY_STATUS_CHANGED = 'openjarvis-cloud-key-status-changed';
 
@@ -609,8 +610,8 @@ export function SettingsPage() {
             </SettingRow>
           </Section>
 
-          {/* Inference source */}
-          <Section title={t('settings.inferenceSource')}>
+          {/* Inference source (local engines; hidden in cloud-only builds) */}
+          {LOCAL_MODELS_ENABLED && (<Section title={t('settings.inferenceSource')}>
             <SettingRow label={t('settings.source')} description={t('settings.sourceDesc')}>
               <select
                 value={srcKind}
@@ -659,16 +660,18 @@ export function SettingsPage() {
                 {t('settings.saveSource')}
               </button>
             </SettingRow>
-          </Section>
+          </Section>)}
 
           {/* Models */}
           <Section title={t('settings.models')}>
+            {LOCAL_MODELS_ENABLED && (<>
             <SettingRow label={t('settings.localModels')} description={t('settings.localModelsDesc')}>
               <OllamaModelList />
             </SettingRow>
             <div className="text-xs mt-2 px-1" style={{ color: 'var(--color-text-tertiary)' }}>
               {t('settings.pullHintBefore')} <code className="px-1 py-0.5 rounded text-[11px]" style={{ background: 'var(--color-bg-tertiary)' }}>ollama pull &lt;model-name&gt;</code> {t('settings.pullHintAfter')}
             </div>
+            </>)}
             <SettingRow label={t('settings.cloudProviders')} description={t('settings.cloudProvidersDesc')}>
               <div className="flex flex-wrap gap-3">
                 <CloudProviderStatus label="OpenAI" keyName="OPENAI_API_KEY" />
