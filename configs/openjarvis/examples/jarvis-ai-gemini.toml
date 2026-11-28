@@ -36,8 +36,9 @@ Russian, or English. Be concise, friendly and accurate. If you are not sure
 about something, say so instead of guessing."""
 
 [speech]
-backend = "faster-whisper"
-model = "base"                         # "tiny" is faster on a 2-core CPU
+backend = "gemini"                     # Cloud STT, handles Uzbek far better than Whisper
+# backend = "faster-whisper"           # Offline fallback (weak on Uzbek)
+model = "base"                         # faster-whisper size; "tiny" is faster on 2 cores
 language = ""                          # Empty = auto-detect (uz / ru / en)
 device = "cpu"
 compute_type = "int8"                  # float16 is not supported on Intel CPUs

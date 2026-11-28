@@ -14,6 +14,7 @@ DISCOVERY_ORDER = [
     "faster-whisper",
     "openai",
     "deepgram",
+    "gemini",
 ]
 
 
@@ -38,6 +39,13 @@ def _create_backend(
             )
         elif key == "openai":
             api_key = os.environ.get("OPENAI_API_KEY", "")
+            if not api_key:
+                return None
+            return backend_cls(api_key=api_key)
+        elif key == "gemini":
+            api_key = os.environ.get("GEMINI_API_KEY", "") or os.environ.get(
+                "GOOGLE_API_KEY", ""
+            )
             if not api_key:
                 return None
             return backend_cls(api_key=api_key)

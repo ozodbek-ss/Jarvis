@@ -60,6 +60,14 @@ uv run jarvis gui           # brauzerda interfeys
 Sozlama fayli: [`configs/openjarvis/examples/jarvis-ai-gemini.toml`](../../configs/openjarvis/examples/jarvis-ai-gemini.toml).
 U `~/.openjarvis/config.toml` ga nusxalanadi, keyin o'sha faylni tahrirlash mumkin.
 
+## Ovozni tanish (uz / ru / en)
+
+`jarvis-ai-gemini` sozlamasida nutqni matnga aylantirish Gemini orqali ishlaydi
+(`[speech] backend = "gemini"`). Whisper o'zbekchani yomon taniydi, Gemini esa
+audioni to'g'ridan-to'g'ri tushunadi va o'zbekchani lotin yozuvida qaytaradi.
+Alohida kalit kerak emas: o'sha `GEMINI_API_KEY` ishlatiladi. Internetsiz
+ishlash uchun `backend = "faster-whisper"` qilib qo'yish mumkin.
+
 ## 4. Ixtiyoriy: oflayn zaxira model
 
 ```bash
