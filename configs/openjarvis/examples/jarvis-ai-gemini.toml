@@ -44,6 +44,14 @@ model = "base"                         # faster-whisper size; "tiny" is faster o
 language = ""                          # Empty = auto-detect (uz / ru / en)
 device = "cpu"
 compute_type = "int8"                  # float16 is not supported on Intel CPUs
+# Voice replies: Gemini TTS speaks Uzbek, Russian and English with one voice.
+# Offline fallback: "macos_say" (no Uzbek voice on macOS).
+tts_backend = "gemini_tts"
+voice_id = "Kore"                      # Other Gemini voices: Charon, Puck, Aoede, Leda...
+# `jarvis listen`: say "Jarvis" to wake it. "auto" uses Porcupine when
+# PICOVOICE_ACCESS_KEY is set (exact "Jarvis"), otherwise openWakeWord.
+wake_word_engine = "auto"
+wake_word_threshold = 0.35             # Lower = wakes more easily (and more by mistake)
 
 [server]
 host = "127.0.0.1"
