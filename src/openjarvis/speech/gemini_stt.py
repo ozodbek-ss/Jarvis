@@ -28,7 +28,9 @@ except ImportError:
     genai = None  # type: ignore[assignment]
     genai_types = None  # type: ignore[assignment]
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+# gemini-2.5-* is closed to API keys created after late 2026; flash-lite is
+# fast, cheap and transcribes uz/ru/en well.
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 _MIME_TYPES = {
     "wav": "audio/wav",

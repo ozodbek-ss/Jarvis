@@ -10,7 +10,7 @@ muammosiz olib turish mumkin.
 Asosiy kompyuter: MacBook Air 2018 (Intel Core i5, 2 yadro, 8 GB RAM, GPU yo'q).
 Bunday kompyuterda katta lokal modellar juda sekin ishlaydi, shuning uchun:
 
-- asosiy model: **Google Gemini** (`gemini-2.5-flash`), bulutda;
+- asosiy model: **Google Gemini** (`gemini-3.5-flash-lite`), bulutda;
 - ixtiyoriy oflayn zaxira: kichik Ollama modeli `qwen3.5:2b`;
 - MLX va Apple Foundation Models ishlatilmaydi (ular Apple Silicon talab qiladi).
 

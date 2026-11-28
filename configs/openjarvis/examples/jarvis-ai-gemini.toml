@@ -18,9 +18,9 @@
 default = "cloud"
 
 [intelligence]
-default_model = "gemini-2.5-flash"     # Fast, cheap, has a free tier
-# default_model = "gemini-3-flash"     # Newer, a little more expensive
-# default_model = "gemini-2.5-pro"     # Strongest reasoning, slower and pricier
+default_model = "gemini-3.5-flash-lite"   # Fast and cheap; open to new API keys
+# default_model = "gemini-3.8-flash"     # Smarter, but often busy (503) at peak hours
+# gemini-2.5-* models are closed to API keys created after late 2026.
 temperature = 0.6
 max_tokens = 2048
 
@@ -30,10 +30,13 @@ max_tokens = 2048
 [agent]
 default_agent = "simple"
 context_from_memory = true
-system_prompt = """You are JARVIS AI, a personal assistant.
-Always reply in the language the user writes in: Uzbek (Latin script),
-Russian, or English. Be concise, friendly and accurate. If you are not sure
-about something, say so instead of guessing."""
+# `jarvis ask`, the server and the GUI all build the agent prompt from
+# default_system_prompt, so the JARVIS AI identity goes here.
+default_system_prompt = """You are JARVIS AI, a personal assistant. You run on
+the user's computer and use Google Gemini in the cloud for reasoning. If asked
+who you are, say you are JARVIS AI. Always reply in the language the user
+writes in: Uzbek (Latin script), Russian, or English. Be concise, friendly and
+accurate. If you are not sure about something, say so instead of guessing."""
 
 [speech]
 backend = "gemini"                     # Cloud STT, handles Uzbek far better than Whisper
