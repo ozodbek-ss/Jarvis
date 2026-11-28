@@ -87,6 +87,9 @@ export function InputArea() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Holds the transcribed text so sendMessage can use it before the React
+  // state update for `input` has propagated (voice auto-send).
+  const pendingVoiceRef = useRef<string>('');
 
   const activeId = useAppStore((s) => s.activeId);
   const selectedModel = useAppStore((s) => s.selectedModel);
@@ -148,7 +151,9 @@ export function InputArea() {
       try {
         const text = await stopRecording();
         if (text) {
-          setInput((prev) => (prev ? prev + ' ' + text : text));
+          pendingVoiceRef.current = text;
+          setInput(text);
+          sendMessage();
         }
       } catch {
         // Error is captured in useSpeech
@@ -156,7 +161,7 @@ export function InputArea() {
     } else {
       await startRecording();
     }
-  }, [speechState, startRecording, stopRecording]);
+  }, [speechState, startRecording, stopRecording, sendMessage]);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -175,7 +180,8 @@ export function InputArea() {
   }, [resetStream]);
 
   const sendMessage = useCallback(async () => {
-    const content = input.trim();
+    const content = (pendingVoiceRef.current || input).trim();
+    pendingVoiceRef.current = '';
     if (!content || streamState.isStreaming) return;
     if (!selectedModel) {
       toast.error('Pick a model first (⌘K)');

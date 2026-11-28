@@ -124,7 +124,7 @@ function loadSettings(): Settings {
     maxTokens: 4096,
     speechEnabled: true,
     voiceOutputEnabled: true,
-    voiceAutoplay: false,
+    voiceAutoplay: true,
     timeZone: '',
   };
   try {
