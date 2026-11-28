@@ -245,6 +245,14 @@ git_describe_command = [
 # Such builds can inject the real version via SETUPTOOLS_SCM_PRETEND_VERSION.
 fallback_version = "0.0.0+unknown"
 
+[tool.uv]
+# cryptography 49+ ships no Intel (x86_64) macOS wheels, so on Intel Macs uv
+# falls back to a source build that needs OpenSSL headers and a Rust toolchain.
+# Keep Intel Macs on the last release with a prebuilt wheel.
+constraint-dependencies = [
+    "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
+
 [tool.uv.sources]
 openjarvis-rust = { path = "rust/crates/openjarvis-python" }
 
