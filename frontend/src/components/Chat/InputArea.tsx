@@ -87,6 +87,9 @@ export function InputArea() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Holds the transcribed text so sendMessage can use it before the React
+  // state update for `input` has propagated (voice auto-send).
+  const pendingVoiceRef = useRef<string>('');
 
   const activeId = useAppStore((s) => s.activeId);
   const selectedModel = useAppStore((s) => s.selectedModel);
@@ -143,21 +146,6 @@ export function InputArea() {
     }
   }, [speechError]);
 
-  const handleMicClick = useCallback(async () => {
-    if (speechState === 'recording') {
-      try {
-        const text = await stopRecording();
-        if (text) {
-          setInput((prev) => (prev ? prev + ' ' + text : text));
-        }
-      } catch {
-        // Error is captured in useSpeech
-      }
-    } else {
-      await startRecording();
-    }
-  }, [speechState, startRecording, stopRecording]);
-
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
@@ -175,7 +163,8 @@ export function InputArea() {
   }, [resetStream]);
 
   const sendMessage = useCallback(async () => {
-    const content = input.trim();
+    const content = (pendingVoiceRef.current || input).trim();
+    pendingVoiceRef.current = '';
     if (!content || streamState.isStreaming) return;
     if (!selectedModel) {
       toast.error('Pick a model first (⌘K)');
@@ -547,6 +536,24 @@ export function InputArea() {
     temperature,
     maxTokens,
   ]);
+
+  // Defined after sendMessage to avoid temporal dead zone in its deps array.
+  const handleMicClick = useCallback(async () => {
+    if (speechState === 'recording') {
+      try {
+        const text = await stopRecording();
+        if (text) {
+          pendingVoiceRef.current = text;
+          setInput(text);
+          sendMessage();
+        }
+      } catch {
+        // Error is captured in useSpeech
+      }
+    } else {
+      await startRecording();
+    }
+  }, [speechState, startRecording, stopRecording, sendMessage]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
