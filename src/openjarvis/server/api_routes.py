@@ -1208,6 +1208,41 @@ async def tts_health(request: Request):
     }
 
 
+@speech_router.websocket("/wakeword")
+async def wakeword_ws(websocket: WebSocket) -> None:
+    """Stream 16 kHz int16 PCM from the browser; reply {"detected":true} on wake."""
+    await websocket.accept()
+    try:
+        import numpy as np
+
+        from openjarvis.speech.wake_word import create_detector
+
+        detector = create_detector("auto")
+    except Exception as exc:
+        await websocket.send_json({"error": str(exc)})
+        await websocket.close()
+        return
+
+    frame_bytes = detector.frame_length * 2  # int16 = 2 bytes per sample
+    buf = bytearray()
+    try:
+        while True:
+            data = await websocket.receive_bytes()
+            buf.extend(data)
+            while len(buf) >= frame_bytes:
+                chunk, buf = bytes(buf[:frame_bytes]), buf[frame_bytes:]
+                frame = np.frombuffer(chunk, dtype=np.int16)
+                if detector.process(frame):
+                    detector.reset()
+                    await websocket.send_json({"detected": True})
+    except WebSocketDisconnect:
+        pass
+    except Exception:
+        pass
+    finally:
+        detector.close()
+
+
 # ---- Feedback routes ----
 
 feedback_router = APIRouter(prefix="/v1/feedback", tags=["feedback"])

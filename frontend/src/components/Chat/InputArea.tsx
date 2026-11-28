@@ -13,6 +13,8 @@ import {
 } from '../../lib/chat-telemetry';
 import { MicButton } from './MicButton';
 import { useSpeech } from '../../hooks/useSpeech';
+import { useWakeWord } from '../../hooks/useWakeWord';
+import { useTtsStore } from '../../lib/tts';
 import { useT } from '../../i18n';
 import type {
   ChatMessage,
@@ -90,6 +92,8 @@ export function InputArea() {
   // Holds the transcribed text so sendMessage can use it before the React
   // state update for `input` has propagated (voice auto-send).
   const pendingVoiceRef = useRef<string>('');
+  // Auto-stop timer when recording was triggered by the wake word.
+  const wakeRecordTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const activeId = useAppStore((s) => s.activeId);
   const selectedModel = useAppStore((s) => s.selectedModel);
@@ -116,6 +120,35 @@ export function InputArea() {
     startRecording,
     stopRecording,
   } = useSpeech();
+
+  const ttsState = useTtsStore((s) => s.state);
+
+  // Wake word is active when speech is enabled, the mic is idle, nothing is
+  // streaming, and TTS is not currently playing (to avoid false triggers).
+  const wakeWordEnabled =
+    speechEnabled &&
+    speechAvailable &&
+    speechState === 'idle' &&
+    !streamState.isStreaming &&
+    ttsState !== 'speaking';
+
+  // stopRecordingAndSend is defined after sendMessage (below), so we keep a
+  // stable ref to it so the wake word callback can call it without a TDZ.
+  const stopRecordingAndSendRef = useRef<() => void>(() => {});
+
+  useWakeWord({
+    enabled: wakeWordEnabled,
+    onDetected: () => {
+      // Guard again inside the callback — state may have changed.
+      if (speechState !== 'idle' || streamState.isStreaming) return;
+      startRecording().then(() => {
+        // Auto-stop after 7 s of recording so the user doesn't have to tap.
+        wakeRecordTimerRef.current = setTimeout(() => {
+          stopRecordingAndSendRef.current();
+        }, 7000);
+      }).catch(() => {});
+    },
+  });
 
   // Abort in-flight stream when the user switches models mid-generation.
   // This prevents errors from trying to continue a stream with a stale model.
@@ -538,22 +571,37 @@ export function InputArea() {
   ]);
 
   // Defined after sendMessage to avoid temporal dead zone in its deps array.
+  const stopRecordingAndSend = useCallback(async () => {
+    if (wakeRecordTimerRef.current) {
+      clearTimeout(wakeRecordTimerRef.current);
+      wakeRecordTimerRef.current = null;
+    }
+    try {
+      const text = await stopRecording();
+      if (text) {
+        pendingVoiceRef.current = text;
+        setInput(text);
+        sendMessage();
+      }
+    } catch {
+      // Error is captured in useSpeech
+    }
+  }, [stopRecording, sendMessage]);
+
+  // Keep the ref up to date so the wake word callback can call it.
+  stopRecordingAndSendRef.current = stopRecordingAndSend;
+
   const handleMicClick = useCallback(async () => {
     if (speechState === 'recording') {
-      try {
-        const text = await stopRecording();
-        if (text) {
-          pendingVoiceRef.current = text;
-          setInput(text);
-          sendMessage();
-        }
-      } catch {
-        // Error is captured in useSpeech
-      }
+      await stopRecordingAndSend();
     } else {
+      if (wakeRecordTimerRef.current) {
+        clearTimeout(wakeRecordTimerRef.current);
+        wakeRecordTimerRef.current = null;
+      }
       await startRecording();
     }
-  }, [speechState, startRecording, stopRecording, sendMessage]);
+  }, [speechState, startRecording, stopRecordingAndSend]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
