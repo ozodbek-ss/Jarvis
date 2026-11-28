@@ -1,0 +1,109 @@
+# JARVIS AI — o'rnatish va ishga tushirish (0-bosqich)
+
+JARVIS AI [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) ustiga qurilgan.
+Bu fork'da OpenJarvis kodi o'zgartirilmasdan saqlanadi, JARVIS AI'ga xos
+qismlar alohida fayllarda qo'shiladi. Shunda upstream yangilanishlarini
+muammosiz olib turish mumkin.
+
+## Rejim: bulut asosiy, lokal yordamchi
+
+Asosiy kompyuter: MacBook Air 2018 (Intel Core i5, 2 yadro, 8 GB RAM, GPU yo'q).
+Bunday kompyuterda katta lokal modellar juda sekin ishlaydi, shuning uchun:
+
+- asosiy model: **Google Gemini** (`gemini-2.5-flash`), bulutda;
+- ixtiyoriy oflayn zaxira: kichik Ollama modeli `qwen3.5:2b`;
+- MLX va Apple Foundation Models ishlatilmaydi (ular Apple Silicon talab qiladi).
+
+## 1. O'rnatish (macOS, Intel)
+
+```bash
+# Xcode buyruq qatori vositalari va Homebrew bo'lmasa:
+xcode-select --install
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# uv (Python paket menejeri)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Repozitoriya
+git clone https://github.com/ozodbek-ss/Jarvis.git
+cd Jarvis
+uv sync --extra inference-google --extra server
+```
+
+Web interfeys (`jarvis gui`) uchun Node.js 22+ kerak: `brew install node`.
+
+## 2. Gemini API kaliti
+
+1. Kalitni oling: <https://aistudio.google.com/apikey>
+2. Uni **repozitoriyaga emas**, shell profiliga yozing:
+
+```bash
+echo 'export GEMINI_API_KEY="BU_YERGA_KALIT"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+Yoki `jarvis gui` ichida: Settings → Cloud Models.
+
+> Kalitni hech qachon commit qilmang. `.gitignore` allaqachon `.env` va
+> `.env.*` fayllarini e'tiborsiz qoldiradi, lekin eng xavfsizi kalitni
+> repozitoriyadan tashqarida saqlash.
+
+## 3. JARVIS AI sozlamasini yoqish
+
+```bash
+uv run jarvis init --preset jarvis-ai-gemini --force
+uv run jarvis doctor        # holatni tekshirish
+uv run jarvis               # terminalda suhbat
+uv run jarvis gui           # brauzerda interfeys
+```
+
+Sozlama fayli: [`configs/openjarvis/examples/jarvis-ai-gemini.toml`](../../configs/openjarvis/examples/jarvis-ai-gemini.toml).
+U `~/.openjarvis/config.toml` ga nusxalanadi, keyin o'sha faylni tahrirlash mumkin.
+
+## 4. Ixtiyoriy: oflayn zaxira model
+
+```bash
+brew install ollama
+ollama serve &              # yoki Ollama ilovasini oching
+ollama pull qwen3.5:2b
+```
+
+Keyin `~/.openjarvis/config.toml` da `[engine] default = "ollama"` va
+`default_model = "qwen3.5:2b"` qilib qo'ying.
+
+## 5. OpenJarvis (upstream) yangilanishlarini olish
+
+```bash
+git remote add upstream https://github.com/open-jarvis/OpenJarvis.git   # bir marta
+git fetch upstream
+git checkout main
+git merge upstream/main
+git push origin main
+```
+
+Konflikt bo'lmasligi uchun qoida: OpenJarvis fayllarini imkon qadar
+o'zgartirmaymiz, JARVIS AI kodini yangi fayllarga yozamiz.
+
+## 6. GitHub Actions (fork uchun)
+
+Ba'zi workflow'lar upstream loyiha uchun yozilgan va fork'da maxfiy
+kalitlarsiz xato beradi yoki keraksiz ishlaydi. Ularni kod orqali emas,
+GitHub'da **Actions → workflow → "Disable workflow"** orqali o'chirish
+tavsiya qilinadi (shunda upstream bilan konflikt bo'lmaydi):
+
+| Workflow | Sabab |
+|---|---|
+| `track-clones.yml` | har kuni ishlaydi, `TRAFFIC_TOKEN` talab qiladi |
+| `installer-integration.yml` | har kuni ishlaydi, upstream o'rnatuvchisini sinaydi |
+| `pypi-publish.yml`, `autotag.yml` | upstream relizlari uchun |
+| `claude-issues.yml`, `claude-review.yml` | `ANTHROPIC_API_KEY` talab qiladi |
+| `take-assign.yml`, `docs.yml` | upstream jamoasi va sayti uchun |
+
+`ci.yml`, `frontend.yml`, `bash-tests.yml`, `security-sast.yml` qoladi:
+ular kod sifatini tekshiradi.
+
+## Keyingi bosqichlar
+
+To'liq yo'l xaritasi loyiha hujjatida. Qisqacha: 1) Gemini + lokal routing,
+2) uz/ru/en interfeys, 3) ovoz va "Jarvis" wake word, 4) xotira,
+5) macOS'ni boshqarish, 6) avtonom agentlar, 7) xavfsizlik, 8) dashboard va brending.
