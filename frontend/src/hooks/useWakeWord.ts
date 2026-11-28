@@ -82,6 +82,7 @@ export function useWakeWord({ enabled, onDetected }: UseWakeWordOptions): UseWak
         try {
           const msg = JSON.parse(e.data as string);
           if (msg.detected) onDetectedRef.current();
+          if (msg.error) console.warn('[WakeWord] server error:', msg.error);
         } catch {}
       };
 
@@ -98,6 +99,27 @@ export function useWakeWord({ enabled, onDetected }: UseWakeWordOptions): UseWak
       // 16 kHz context — most browsers honour this hint.
       const ctx = new AudioContext({ sampleRate: 16000 });
       audioCtxRef.current = ctx;
+
+      // Chrome suspends AudioContext when created without a user gesture.
+      // Resume immediately; if still suspended, retry on the next user interaction.
+      if (ctx.state === 'suspended') {
+        try {
+          await ctx.resume();
+        } catch {
+          // ignore — the interaction listener below will recover
+        }
+      }
+      if (ctx.state === 'suspended') {
+        const resume = () => {
+          ctx.resume().catch(() => {});
+          document.removeEventListener('click', resume);
+          document.removeEventListener('keydown', resume);
+        };
+        document.addEventListener('click', resume, { once: true });
+        document.addEventListener('keydown', resume, { once: true });
+        console.info('[WakeWord] AudioContext suspended — will resume on first interaction');
+      }
+
       const source = ctx.createMediaStreamSource(stream);
 
       // 4096 samples at 16 kHz = 256 ms per callback.
@@ -107,6 +129,7 @@ export function useWakeWord({ enabled, onDetected }: UseWakeWordOptions): UseWak
 
       processor.onaudioprocess = (e) => {
         if (wsRef.current?.readyState !== WebSocket.OPEN) return;
+        if (ctx.state === 'suspended') return; // audio graph not running yet
         const f32 = e.inputBuffer.getChannelData(0);
         const i16 = new Int16Array(f32.length);
         for (let i = 0; i < f32.length; i++) {
@@ -119,7 +142,8 @@ export function useWakeWord({ enabled, onDetected }: UseWakeWordOptions): UseWak
       // Connect to destination to keep the audio graph alive (Chrome quirk).
       processor.connect(ctx.destination);
       setListening(true);
-    } catch {
+    } catch (err) {
+      console.warn('[WakeWord] start failed:', err);
       stop();
     }
   }, [enabled, stop]);
