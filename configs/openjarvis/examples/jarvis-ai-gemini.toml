@@ -49,3 +49,8 @@ compute_type = "int8"                  # float16 is not supported on Intel CPUs
 [server]
 host = "127.0.0.1"
 port = 8000
+# Web GUI va API uchun: yengil "simple" agent va ochiq Gemini modeli.
+# (Standart "orchestrator" va ro'yxatdagi birinchi model gemini-2.5-pro
+# yangi kalitlarda ishlamaydi.)
+agent = "simple"
+model = "gemini-3.5-flash-lite"

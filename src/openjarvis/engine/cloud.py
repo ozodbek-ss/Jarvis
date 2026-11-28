@@ -107,6 +107,9 @@ _GOOGLE_MODELS = [
     "gemini-3.1-pro-preview",
     "gemini-3.1-flash-lite-preview",
     "gemini-3-flash-preview",
+    # Open to API keys created after late 2026 (gemini-2.5-* is not).
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
 ]
 _MINIMAX_MODELS = [
     "MiniMax-M3",
