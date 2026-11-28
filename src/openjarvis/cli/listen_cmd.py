@@ -11,6 +11,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+from datetime import datetime
 from typing import Any, List, Optional
 
 import click
@@ -18,12 +19,20 @@ from rich.console import Console
 
 # Appended to the system prompt: answers are heard, not read.
 VOICE_STYLE = (
-    "You are talking by voice. Answer in the same language the user spoke "
-    "(Uzbek in Latin script, Russian, or English). Keep answers short: one to "
-    "three sentences unless the user asks for more. Do not use Markdown, "
-    "lists, emoji, code blocks or URLs; write plain sentences that sound "
-    "natural when read aloud."
+    "You are talking by voice. Default language is Uzbek (Latin script). "
+    "If the user speaks Russian or English, switch to that language for this "
+    "turn; otherwise always reply in Uzbek. Keep answers short: one to three "
+    "sentences unless the user asks for more. Do not use Markdown, lists, "
+    "emoji, code blocks or URLs; write plain sentences that sound natural when "
+    "read aloud."
 )
+
+
+def _now_context() -> str:
+    """Current local date, time and timezone as a one-line string."""
+    now = datetime.now().astimezone()
+    return now.strftime("Current date and time: %A, %d %B %Y, %H:%M (%Z).")
+
 
 STOP_PHRASES = {
     "stop",
@@ -63,7 +72,7 @@ def build_messages(
     """System prompt + recent turns + the new user message."""
     from openjarvis.core.types import Message, Role
 
-    system = f"{system_prompt.strip()}\n\n{VOICE_STYLE}".strip()
+    system = f"{system_prompt.strip()}\n\n{VOICE_STYLE}\n\n{_now_context()}".strip()
     messages = [Message(role=Role.SYSTEM, content=system)]
     for user, assistant in history[-_MAX_HISTORY_TURNS:]:
         messages.append(Message(role=Role.USER, content=user))
@@ -253,6 +262,7 @@ def listen(
 
 
 __all__ = [
+    "_now_context",
     "build_messages",
     "has_speech",
     "is_stop_phrase",

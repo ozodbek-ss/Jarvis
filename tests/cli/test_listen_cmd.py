@@ -9,6 +9,7 @@ import numpy as np
 
 from openjarvis.cli.listen_cmd import (
     VOICE_STYLE,
+    _now_context,
     build_messages,
     has_speech,
     is_stop_phrase,
@@ -40,12 +41,19 @@ def test_stop_phrases() -> None:
     assert not is_stop_phrase("Xayrli tong, Jarvis")
 
 
+def test_now_context_format() -> None:
+    ctx = _now_context()
+    assert ctx.startswith("Current date and time:")
+    assert ":" in ctx  # time separator present
+
+
 def test_build_messages_keeps_recent_history() -> None:
     history = [(f"q{i}", f"a{i}") for i in range(10)]
     msgs = build_messages("You are JARVIS AI.", history, "salom")
     assert msgs[0].role == Role.SYSTEM
     assert msgs[0].content.startswith("You are JARVIS AI.")
     assert VOICE_STYLE in msgs[0].content
+    assert "Current date and time:" in msgs[0].content
     assert msgs[1].content == "q4"  # only the last 6 turns
     assert msgs[-1].role == Role.USER and msgs[-1].content == "salom"
     assert len(msgs) == 1 + 6 * 2 + 1
