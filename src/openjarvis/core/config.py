@@ -1637,9 +1637,14 @@ class SpeechConfig:
     # back to a different backend that backend's own default voice is used.
     # Kokoro IDs: bm_george / bm_lewis (British male), bf_emma / bf_isabella
     # (British female), af_* / am_* (American).
-    tts_backend: str = "kokoro"  # "kokoro", "openai_tts", "cartesia", "elevenlabs"
+    tts_backend: str = "kokoro"  # "kokoro", "openai_tts", "cartesia", "elevenlabs",
+    # "gemini_tts", "macos_say"
     voice_id: str = "bm_george"
     voice_speed: float = 1.0
+    # ``jarvis listen`` wake word: "auto" (Porcupine if PICOVOICE_ACCESS_KEY is
+    # set, else openWakeWord), "openwakeword" or "porcupine".
+    wake_word_engine: str = "auto"
+    wake_word_threshold: float = 0.35  # openWakeWord score needed to wake
 
 
 @dataclass(slots=True)

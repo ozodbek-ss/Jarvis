@@ -68,6 +68,30 @@ audioni to'g'ridan-to'g'ri tushunadi va o'zbekchani lotin yozuvida qaytaradi.
 Alohida kalit kerak emas: o'sha `GEMINI_API_KEY` ishlatiladi. Internetsiz
 ishlash uchun `backend = "faster-whisper"` qilib qo'yish mumkin.
 
+## Ovozli suhbat: "Jarvis" deng
+
+```bash
+uv sync --extra inference-google --extra jarvis-voice
+uv run jarvis listen
+```
+
+1. Terminalda "JARVIS AI tinglayapti" chiqadi. Birinchi marta macOS mikrofonga
+   ruxsat so'raydi: **Allow** bosing.
+2. "Jarvis" (yoki "Hey Jarvis") deng, "chiq" ovozidan keyin savolingizni ayting.
+3. JARVIS javobni yozadi va ovoz chiqarib aytadi (Gemini TTS, o'zbek/rus/ingliz).
+   Javobdan keyin bir necha soniya "Jarvis"siz davom etish mumkin.
+4. Chiqish: "xayr" deng yoki Ctrl+C.
+
+Sozlamalar (`~/.openjarvis/config.toml`, `[speech]`):
+
+- `wake_word_threshold = 0.35`: kamroq qiymat oson uyg'otadi, lekin ko'proq
+  adashadi. Faqat "Jarvis" yaxshi ishlamasa, 0.25 qilib ko'ring.
+- Aniq "Jarvis" uchun Picovoice Porcupine: picovoice.ai da bepul AccessKey oling,
+  `~/.zshrc` ga `export PICOVOICE_ACCESS_KEY="..."` qo'shing va
+  `uv pip install pvporcupine` qiling. `wake_word_engine = "auto"` uni o'zi tanlaydi.
+- `voice_id = "Kore"`: boshqa Gemini ovozlari Charon, Puck, Aoede, Leda.
+- Internetsiz zaxira ovoz: `tts_backend = "macos_say"` (o'zbekcha ovoz yo'q).
+
 ## 4. Lokal modellar (hozircha o'chirilgan)
 
 JARVIS AI hozir faqat Gemini bilan ishlaydi. Presetdagi `[engine] allowed = ["cloud"]`
