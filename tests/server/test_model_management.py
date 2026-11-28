@@ -288,6 +288,27 @@ class TestModelsEndpointExtended:
         assert resp.status_code == 200
         assert resp.json()["data"] == []
 
+    def test_models_list_includes_configured_cloud_model_first(self):
+        """A cloud-only setup must still offer its configured Gemini model."""
+        engine = _make_engine(
+            engine_id="cloud",
+            models=["gemini-2.5-pro", "gemini-3.5-flash-lite"],
+        )
+        engine.is_cloud = True
+        client = TestClient(
+            create_app(engine, "gemini-3.5-flash-lite", engine_name="cloud")
+        )
+
+        with patch(
+            "openjarvis.server.cloud_router.list_local_models",
+            new_callable=AsyncMock,
+            return_value=[],
+        ):
+            resp = client.get("/v1/models")
+
+        assert resp.status_code == 200
+        assert [m["id"] for m in resp.json()["data"]] == ["gemini-3.5-flash-lite"]
+
     def test_models_empty_engine(self):
         """When engine.list_models() returns empty, endpoint still succeeds."""
         engine = _make_engine(models=[])

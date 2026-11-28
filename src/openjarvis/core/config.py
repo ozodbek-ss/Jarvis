@@ -478,6 +478,10 @@ class EngineConfig:
     """Inference engine settings with nested per-engine configs."""
 
     default: str = "ollama"
+    # When non-empty, only these engine keys are probed at startup (e.g.
+    # ["cloud"] for a cloud-only setup with no Ollama or NVIDIA NIM catalog).
+    # Empty means every registered engine, as upstream.
+    allowed: list = field(default_factory=list)
     ollama: OllamaEngineConfig = field(default_factory=OllamaEngineConfig)
     vllm: VLLMEngineConfig = field(default_factory=VLLMEngineConfig)
     sglang: SGLangEngineConfig = field(default_factory=SGLangEngineConfig)

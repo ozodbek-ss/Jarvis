@@ -1205,7 +1205,18 @@ async def list_models(request: Request) -> ModelListResponse:
     # chatModels[0] when it has no stored preference, so without this the
     # picker lands on whatever the engine happens to list first (e.g. a 1B
     # model) instead of [intelligence] default_model.
+    # A direct cloud model (e.g. gemini-3.5-flash-lite) is normally left to the
+    # Cloud Models tab, but when it is the server's configured model it must be
+    # in this list too: otherwise a cloud-first setup offers only unrelated
+    # catalog models and the UI auto-selects one that cannot answer.
     active_model = getattr(request.app.state, "model", "")
+    if (
+        active_model
+        and active_model not in model_ids
+        and active_model in known_models
+        and not is_embed_only_model(active_model)
+    ):
+        model_ids.append(active_model)
     if active_model and active_model in model_ids:
         model_ids = [active_model] + [m for m in model_ids if m != active_model]
 

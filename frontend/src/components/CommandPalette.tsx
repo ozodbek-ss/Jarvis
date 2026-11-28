@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Search, Cpu, X, Download, Loader2, Trash2, Check, Cloud, Key, Eye, EyeOff } from 'lucide-react';
 import { useAppStore } from '../lib/store';
+import { LOCAL_MODELS_ENABLED } from '../lib/features';
 import {
   pullModel,
   deleteModel,
@@ -270,7 +271,7 @@ export function CommandPalette() {
   };
 
   const TAB_LABELS: Record<Tab, string> = {
-    installed: `Installed Models (${models.length})`,
+    installed: LOCAL_MODELS_ENABLED ? `Installed Models (${models.length})` : `Models (${models.length})`,
     catalogue: 'Download',
     cloud: 'Cloud Models',
   };
@@ -293,7 +294,7 @@ export function CommandPalette() {
       >
         {/* Tabs */}
         <div className="flex" style={{ borderBottom: '1px solid var(--color-border)' }}>
-          {(['installed', 'catalogue', 'cloud'] as Tab[]).map((t) => (
+          {((LOCAL_MODELS_ENABLED ? ['installed', 'catalogue', 'cloud'] : ['installed', 'cloud']) as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -322,7 +323,7 @@ export function CommandPalette() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={tab === 'installed' ? 'Search installed models...' : 'Search models to download...'}
+              placeholder={tab === 'installed' ? (LOCAL_MODELS_ENABLED ? 'Search installed models...' : 'Search models...') : 'Search models to download...'}
               className="flex-1 bg-transparent outline-none text-sm"
               style={{ color: 'var(--color-text)' }}
             />
@@ -577,7 +578,7 @@ export function CommandPalette() {
           ) : tab === 'catalogue' ? (
             <span>Models are downloaded from the Ollama registry</span>
           ) : (
-            <span>API keys are stored locally and never sent to OpenJarvis servers</span>
+            <span>API keys are stored locally and never sent to JARVIS AI servers</span>
           )}
         </div>
       </div>

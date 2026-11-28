@@ -133,6 +133,9 @@ def discover_engines(config: JarvisConfig) -> List[Tuple[str, InferenceEngine]]:
     # healthy.sort() below normalizes order, so completion order is
     # irrelevant and the result is identical to the serial version (#263).
     keys = list(EngineRegistry.keys())
+    allowed = list(getattr(config.engine, "allowed", None) or [])
+    if allowed:
+        keys = [k for k in keys if k in allowed]
 
     def _probe(key: str) -> Tuple[str, InferenceEngine] | None:
         try:
