@@ -68,6 +68,10 @@ import { listConnectors, connectSource } from '../lib/connectors-api';
 import type { ToolCallInfo } from '../types';
 import { ToolCallCard } from '../components/Chat/ToolCallCard';
 import { getAgentSchedule, normalizeAgentSchedule } from '../lib/agent-schedule';
+import { translate, useLanguageStore, useT, type MessageKey } from '../i18n';
+
+const tr = (key: MessageKey, vars?: Record<string, string | number>) =>
+  translate(useLanguageStore.getState().language, key, vars);
 
 // ---------------------------------------------------------------------------
 // Status helpers
@@ -99,13 +103,14 @@ function statusColor(s: string): string {
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const t = useT();
   const color = statusColor(status);
   return (
     <span
       className="px-2 py-0.5 rounded-full text-xs font-medium"
       style={{ background: color + '20', color }}
     >
-      {status.replace('_', ' ')}
+      {STATUS_COLOR[status as AgentStatus] ? t(`agents.status.${status}` as MessageKey) : status.replace('_', ' ')}
     </span>
   );
 }
@@ -127,14 +132,14 @@ function formatCost(cost?: number): string {
 }
 
 function formatRelativeTime(ts?: number | null): string {
-  if (!ts) return 'Never';
+  if (!ts) return tr('agents.never');
   const diff = Date.now() - ts * 1000;
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return tr('agents.justNow');
+  if (mins < 60) return tr('agents.minsAgo', { n: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
+  if (hours < 24) return tr('agents.hoursAgo', { n: hours });
+  return tr('agents.daysAgo', { n: Math.floor(hours / 24) });
 }
 
 function formatSchedule(type?: string, value?: string): string {
@@ -1130,6 +1135,7 @@ function OverflowMenu({
   onDelete: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1149,7 +1155,7 @@ function OverflowMenu({
         }}
         className="p-1 rounded cursor-pointer"
         style={{ color: 'var(--color-text-tertiary)' }}
-        title="More actions"
+        title={t('agents.moreActions')}
       >
         <MoreHorizontal size={14} />
       </button>
@@ -1167,7 +1173,7 @@ function OverflowMenu({
             className="w-full text-left px-3 py-1.5 text-xs cursor-pointer flex items-center gap-2"
             style={{ color: 'var(--color-error)' }}
           >
-            <Trash2 size={12} /> Delete
+            <Trash2 size={12} /> {t('agents.delete')}
           </button>
         </div>
       )}
@@ -1200,6 +1206,7 @@ function AgentCard({
   onChat: (id: string) => void;
   onEdit: (id: string) => void;
 }) {
+  const t = useT();
   const canPause = agent.status === 'running' || agent.status === 'idle';
   const canResume = agent.status === 'paused';
   const canRecover = agent.status === 'error' || agent.status === 'stalled' || agent.status === 'needs_attention';
@@ -1227,7 +1234,7 @@ function AgentCard({
       <div className="text-xs mb-2 flex items-center gap-3" style={{ color: 'var(--color-text-tertiary)' }}>
         <span>{formatAgentSchedule(agent)}</span>
         <span>·</span>
-        <span>Last run: {formatRelativeTime(agent.last_run_at)}</span>
+        <span>{t('agents.lastRun', { time: formatRelativeTime(agent.last_run_at) })}</span>
       </div>
 
       {/* Row 3: Stats */}
@@ -1246,7 +1253,7 @@ function AgentCard({
       {(agent.config?.max_cost as number) > 0 && (
         <div className="mb-3">
           <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>
-            <span>Budget</span>
+            <span>{t('agents.budget')}</span>
             <span>
               {formatCost(agent.total_cost)} / ${(agent.config?.max_cost as number).toFixed(0)}
             </span>
@@ -1274,7 +1281,7 @@ function AgentCard({
           onClick={(e) => { e.stopPropagation(); onChat(agent.id); }}
           className="p-1.5 rounded cursor-pointer transition-colors"
           style={{ background: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}
-          title="Chat with agent"
+          title={t('agents.chatWith')}
         >
           <MessageSquare size={13} />
         </button>
@@ -1282,7 +1289,7 @@ function AgentCard({
           onClick={(e) => { e.stopPropagation(); onEdit(agent.id); }}
           className="p-1.5 rounded cursor-pointer transition-colors"
           style={{ background: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}
-          title="Edit agent"
+          title={t('agents.edit')}
         >
           <Pencil size={13} />
         </button>
@@ -1290,16 +1297,16 @@ function AgentCard({
           onClick={() => onRun(agent.id)}
           className="flex items-center gap-1 px-2 py-1 rounded text-xs cursor-pointer transition-colors"
           style={{ background: 'var(--color-accent)' + '15', color: 'var(--color-accent)' }}
-          title="Run now"
+          title={t('agents.runNowTitle')}
         >
-          <Zap size={11} /> Run Now
+          <Zap size={11} /> {t('agents.runNow')}
         </button>
         {canPause && (
           <button
             onClick={() => onPause(agent.id)}
             className="p-1 rounded cursor-pointer"
             style={{ color: 'var(--color-text-secondary)' }}
-            title="Pause"
+            title={t('agents.pause')}
           >
             <Pause size={13} />
           </button>
@@ -1309,7 +1316,7 @@ function AgentCard({
             onClick={() => onResume(agent.id)}
             className="p-1 rounded cursor-pointer"
             style={{ color: 'var(--color-success)' }}
-            title="Resume"
+            title={t('agents.resume')}
           >
             <Play size={13} />
           </button>
@@ -1319,9 +1326,9 @@ function AgentCard({
             onClick={() => onRecover(agent.id)}
             className="flex items-center gap-1 px-2 py-1 rounded text-xs cursor-pointer"
             style={{ background: 'var(--color-error)20', color: 'var(--color-error)' }}
-            title="Recover agent"
+            title={t('agents.recoverTitle')}
           >
-            <AlertTriangle size={11} /> Recover
+            <AlertTriangle size={11} /> {t('agents.recover')}
           </button>
         )}
         <div className="ml-auto">
@@ -3418,6 +3425,7 @@ function LogsTab({ agentId }: { agentId: string }) {
 // ---------------------------------------------------------------------------
 
 export function AgentsPage() {
+  const t = useT();
   const managedAgents = useAppStore((s) => s.managedAgents);
   const setManagedAgents = useAppStore((s) => s.setManagedAgents);
   const selectedAgentId = useAppStore((s) => s.selectedAgentId);
@@ -3480,7 +3488,7 @@ export function AgentsPage() {
     try {
       await runManagedAgent(id);
     } catch (err: any) {
-      toast.error('Failed to start agent', {
+      toast.error(t('agents.failedStart'), {
         description: err.message || 'Unknown error',
       });
       await refresh();
@@ -3508,13 +3516,13 @@ export function AgentsPage() {
     try {
       const result = await recoverManagedAgent(id);
       if (result.checkpoint) {
-        toast.success('Agent recovered from checkpoint');
+        toast.success(t('agents.recovered'));
       } else {
-        toast.success('Agent reset to idle (no checkpoint available)');
+        toast.success(t('agents.resetIdle'));
       }
       setDetailTab('overview');
     } catch (err: any) {
-      toast.error('Recovery failed', {
+      toast.error(t('agents.recoveryFailed'), {
         description: err.message || 'Unknown error',
       });
     }
@@ -3548,7 +3556,7 @@ export function AgentsPage() {
   if (loading) {
     return (
       <div className="flex-1 flex items-center justify-center" style={{ color: 'var(--color-text-tertiary)' }}>
-        Loading agents...
+        {t('agents.loading')}
       </div>
     );
   }
@@ -3562,14 +3570,14 @@ export function AgentsPage() {
         : null;
 
     const DETAIL_TABS = [
-      { id: 'interact', label: 'Interact', icon: MessageSquare },
-      { id: 'overview', label: 'Overview', icon: Activity },
-      { id: 'channels', label: 'Data Sources', icon: Database },
-      { id: 'messaging', label: 'Messaging Channels', icon: Wifi },
-      { id: 'tasks', label: 'Tasks', icon: ListTodo },
-      { id: 'memory', label: 'Memory', icon: Brain },
-      { id: 'learning', label: 'Learning', icon: Settings },
-      { id: 'logs', label: 'Logs', icon: FileText },
+      { id: 'interact', label: t('agents.tab.interact'), icon: MessageSquare },
+      { id: 'overview', label: t('agents.tab.overview'), icon: Activity },
+      { id: 'channels', label: t('agents.tab.channels'), icon: Database },
+      { id: 'messaging', label: t('agents.tab.messaging'), icon: Wifi },
+      { id: 'tasks', label: t('agents.tab.tasks'), icon: ListTodo },
+      { id: 'memory', label: t('agents.tab.memory'), icon: Brain },
+      { id: 'learning', label: t('agents.tab.learning'), icon: Settings },
+      { id: 'logs', label: t('agents.tab.logs'), icon: FileText },
     ] as const;
 
     return (
@@ -3581,7 +3589,7 @@ export function AgentsPage() {
           className="flex items-center gap-1 mb-4 text-sm cursor-pointer"
           style={{ color: 'var(--color-text-secondary)' }}
         >
-          <ChevronLeft size={16} /> Back to agents
+          <ChevronLeft size={16} /> {t('agents.back')}
         </button>
 
         {/* Header */}
@@ -3607,7 +3615,7 @@ export function AgentsPage() {
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs"
                 style={{ background: 'var(--color-success)20', color: 'var(--color-success)', border: '1px solid var(--color-success)40' }}
               >
-                <MessageSquare size={13} /> Chat ready — just type below
+                <MessageSquare size={13} /> {t('agents.chatReady')}
               </span>
             ) : (
               <button
@@ -3615,7 +3623,7 @@ export function AgentsPage() {
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm cursor-pointer font-medium"
                 style={{ background: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
               >
-                <Zap size={13} /> Run Now
+                <Zap size={13} /> {t('agents.runNow')}
               </button>
             )}
             {(selectedAgent.status === 'running' || selectedAgent.status === 'idle') && (
@@ -3624,7 +3632,7 @@ export function AgentsPage() {
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm cursor-pointer"
                 style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}
               >
-                <Pause size={13} /> Pause
+                <Pause size={13} /> {t('agents.pause')}
               </button>
             )}
             {selectedAgent.status === 'paused' && (
@@ -3633,7 +3641,7 @@ export function AgentsPage() {
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm cursor-pointer"
                 style={{ background: 'var(--color-success)20', color: 'var(--color-success)', border: '1px solid var(--color-success)40' }}
               >
-                <Play size={13} /> Resume
+                <Play size={13} /> {t('agents.resume')}
               </button>
             )}
             {(selectedAgent.status === 'error' || selectedAgent.status === 'stalled' || selectedAgent.status === 'needs_attention') && (
@@ -3642,12 +3650,12 @@ export function AgentsPage() {
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm cursor-pointer"
                 style={{ background: 'var(--color-error)20', color: 'var(--color-error)', border: '1px solid var(--color-error)40' }}
               >
-                <AlertTriangle size={13} /> Recover
+                <AlertTriangle size={13} /> {t('agents.recover')}
               </button>
             )}
             <button
               onClick={async () => {
-                if (window.confirm(`Delete ${selectedAgent.name}? This cannot be undone.`)) {
+                if (window.confirm(t('agents.confirmDelete', { name: selectedAgent.name }))) {
                   await deleteManagedAgent(selectedAgent.id);
                   setSelectedAgentId(null);
                   await refresh();
@@ -3655,7 +3663,7 @@ export function AgentsPage() {
               }}
               className="p-1.5 rounded-lg cursor-pointer transition-colors"
               style={{ color: 'var(--color-error)', background: 'var(--color-error)15' }}
-              title="Delete agent"
+              title={t('agents.deleteTitle')}
             >
               <Trash2 size={15} />
             </button>
@@ -3814,7 +3822,7 @@ export function AgentsPage() {
                 style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
               >
                 <h3 className="text-sm font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>
-                  Messaging Channels
+                  {t('agents.messagingHeading')}
                 </h3>
                 {channels.map((b) => (
                   <div key={b.id} className="text-sm py-1" style={{ color: 'var(--color-text)' }}>
@@ -3866,7 +3874,7 @@ export function AgentsPage() {
             ))}
             {tasks.length === 0 && (
               <div className="text-sm py-8 text-center" style={{ color: 'var(--color-text-tertiary)' }}>
-                No tasks assigned.
+                {t('agents.noTasks')}
               </div>
             )}
           </div>
@@ -3921,7 +3929,7 @@ export function AgentsPage() {
       <header className="mb-6">
         <div className="flex justify-between items-center">
           <h1 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
-            Agents
+            {t('agents.title')}
           </h1>
           <button
             onClick={() => agentManagerAvailable && setShowWizard(true)}
@@ -3932,11 +3940,11 @@ export function AgentsPage() {
               color: agentManagerAvailable === false ? 'var(--color-text-tertiary)' : 'var(--color-on-accent)',
             }}
           >
-            <Plus size={15} /> New Agent
+            <Plus size={15} /> {t('agents.new')}
           </button>
         </div>
         <p className="text-sm mt-2 max-w-2xl" style={{ color: 'var(--color-text-secondary)' }}>
-          Long-running autonomous agents that can monitor sources, run tasks on a schedule, and message you through connected channels.
+          {t('agents.subtitle')}
         </p>
       </header>
 
@@ -3950,7 +3958,7 @@ export function AgentsPage() {
           }}
         >
           <AlertTriangle size={16} />
-          <span>Agent manager is not enabled. Set <code className="font-mono text-xs">agent_manager.enabled = true</code> in your config.</span>
+          <span>{t('agents.managerDisabled')} <code className="font-mono text-xs">agent_manager.enabled = true</code> {t('agents.managerDisabledAfter')}</span>
         </div>
       )}
 
@@ -3985,9 +3993,9 @@ export function AgentsPage() {
         <div className="text-center py-16" style={{ color: 'var(--color-text-tertiary)' }}>
           <Bot size={48} className="mx-auto mb-4 opacity-30" />
           <p className="mb-2 font-medium" style={{ color: 'var(--color-text-secondary)' }}>
-            No agents yet
+            {t('agents.empty')}
           </p>
-          <p className="text-sm mb-6">Create your first agent to get started with autonomous task management.</p>
+          <p className="text-sm mb-6">{t('agents.emptyHint')}</p>
           <button
             onClick={() => agentManagerAvailable && setShowWizard(true)}
             disabled={agentManagerAvailable === false}
@@ -3997,7 +4005,7 @@ export function AgentsPage() {
               color: agentManagerAvailable === false ? 'var(--color-text-tertiary)' : 'var(--color-on-accent)',
             }}
           >
-            <Plus size={15} /> Launch your first agent
+            <Plus size={15} /> {t('agents.launchFirst')}
           </button>
         </div>
       )}
