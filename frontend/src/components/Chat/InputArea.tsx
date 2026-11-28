@@ -146,23 +146,6 @@ export function InputArea() {
     }
   }, [speechError]);
 
-  const handleMicClick = useCallback(async () => {
-    if (speechState === 'recording') {
-      try {
-        const text = await stopRecording();
-        if (text) {
-          pendingVoiceRef.current = text;
-          setInput(text);
-          sendMessage();
-        }
-      } catch {
-        // Error is captured in useSpeech
-      }
-    } else {
-      await startRecording();
-    }
-  }, [speechState, startRecording, stopRecording, sendMessage]);
-
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
@@ -553,6 +536,24 @@ export function InputArea() {
     temperature,
     maxTokens,
   ]);
+
+  // Defined after sendMessage to avoid temporal dead zone in its deps array.
+  const handleMicClick = useCallback(async () => {
+    if (speechState === 'recording') {
+      try {
+        const text = await stopRecording();
+        if (text) {
+          pendingVoiceRef.current = text;
+          setInput(text);
+          sendMessage();
+        }
+      } catch {
+        // Error is captured in useSpeech
+      }
+    } else {
+      await startRecording();
+    }
+  }, [speechState, startRecording, stopRecording, sendMessage]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
