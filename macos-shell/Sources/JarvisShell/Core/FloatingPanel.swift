@@ -41,7 +41,7 @@ final class FloatingPanel: NSObject {
 
     init<V: View>(size: NSSize, keyable: Bool = true, @ViewBuilder content: () -> V) {
         panel = GlassPanel(contentRect: NSRect(origin: .zero, size: size), keyable: keyable)
-        let host = NSHostingView(rootView: content())
+        let host = FirstMouseHostingView(rootView: content())
         host.frame = NSRect(origin: .zero, size: size)
         host.autoresizingMask = [.width, .height]
         panel.contentView = host
@@ -111,4 +111,9 @@ enum ScreenUtil {
         let mouse = NSEvent.mouseLocation
         return NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main ?? NSScreen.screens[0]
     }
+}
+
+/// Faol bo'lmagan paneldagi birinchi bosish ham ishlashi uchun (Dock, menyu satri).
+final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }

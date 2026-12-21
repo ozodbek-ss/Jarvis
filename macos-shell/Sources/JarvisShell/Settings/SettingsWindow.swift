@@ -7,6 +7,8 @@ struct SettingsView: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var systemDockHidden = SystemActions.isSystemDockHidden
     @State private var loginError: String?
+    @State private var wallpaperStatus: String?
+    @State private var axTrusted = AX.isTrusted
 
     var body: some View {
         Form {
@@ -15,8 +17,36 @@ struct SettingsView: View {
                     Text("Shaffof (Tahoe)").tag("clear")
                     Text("Rangli").tag("tinted")
                 }
+                Toggle("Tahoe menyu satri", isOn: $settings.menuBarEnabled)
                 Toggle("Yengil effektlar (kuchsiz grafika uchun tezroq)", isOn: $settings.reduceEffects)
                 Text("Intel UHD 617 kabi grafikada qotish bo'lsa, yengil effektlarni yoqing.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section("Oboy") {
+                HStack {
+                    Button("Tahoe oboyi — kunduzgi") { setWallpaper(.light) }
+                    Button("Tahoe oboyi — tungi") { setWallpaper(.dark) }
+                }
+                if let wallpaperStatus {
+                    Text(wallpaperStatus).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+
+            Section("Ruxsatlar") {
+                HStack {
+                    Text("Accessibility (menyular, oynalar)")
+                    Spacer()
+                    if axTrusted {
+                        Label("Berilgan", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    } else {
+                        Button("Ruxsat berish") {
+                            AX.requestTrust()
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { axTrusted = AX.isTrusted }
+                        }
+                    }
+                }
+                Text("Oyna nomlarini ko'rish uchun: Tizim sozlamalari → Maxfiylik → Ekranni yozib olish → Jarvis Shell.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -57,12 +87,13 @@ struct SettingsView: View {
                 shortcut("⌥ A", "Ilovalar oynasi")
                 shortcut("⌥ C", "Boshqaruv markazi")
                 shortcut("⌥ J", "Jarvis")
+                shortcut("⌥ Tab", "Oynalar o'rtasida almashish")
                 shortcut("⌘ 1…4", "Qidiruvda: Ilovalar / Fayllar / Amallar / Bufer")
                 shortcut("Esc", "Oynani yopish")
             }
         }
         .formStyle(.grouped)
-        .frame(width: 520, height: 640)
+        .frame(width: 540, height: 720)
     }
 
     private func shortcut(_ keys: String, _ title: String) -> some View {
@@ -74,6 +105,17 @@ struct SettingsView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 2)
                 .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.08)))
+        }
+    }
+
+    private func setWallpaper(_ variant: TahoeWallpaper.Variant) {
+        wallpaperStatus = "Chizilmoqda…"
+        DispatchQueue.main.async {
+            if let error = TahoeWallpaper.install(variant) {
+                wallpaperStatus = "Bo'lmadi: \(error)"
+            } else {
+                wallpaperStatus = "O'rnatildi."
+            }
         }
     }
 

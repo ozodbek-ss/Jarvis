@@ -189,6 +189,14 @@ enum SystemActions {
         NSWorkspace.shared.open(URL(fileURLWithPath: NSHomeDirectory() + "/.Trash"))
     }
 
+    /// "restart", "shut down", "log out" — tizim tasdiq oynasi bilan.
+    static func systemEvents(_ command: String) {
+        let source = "tell application \"System Events\" to \(command)"
+        var error: NSDictionary?
+        NSAppleScript(source: source)?.executeAndReturnError(&error)
+        if let error { NSLog("JarvisShell: \(command): \(error)") }
+    }
+
     static func emptyTrash() {
         let source = "tell application \"Finder\" to empty trash"
         var error: NSDictionary?

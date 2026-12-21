@@ -12,6 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var control = ControlCenterController()
     private lazy var jarvis = JarvisController()
     private lazy var settingsWindow = SettingsWindowController()
+    private lazy var menuBar = MenuBarController()
+    private lazy var switcher = SwitcherController()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppCatalog.shared.reload()
@@ -20,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setupStatusItem()
         registerHotKeys()
         dock.start()
+        menuBar.start()
     }
 
     // MARK: - Wiring
@@ -31,6 +34,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         dock.onOpenLauncher = { [weak self] in self?.launcher.toggle() }
         control.onOpenJarvis = { [weak self] in self?.jarvis.show(asking: nil) }
         control.onOpenSettings = { [weak self] in self?.settingsWindow.show() }
+        menuBar.onSearch = { [weak self] in self?.search.toggle() }
+        menuBar.onControlCenter = { [weak self] in self?.control.toggle() }
+        menuBar.onJarvis = { [weak self] in self?.jarvis.toggle() }
+        menuBar.onShellSettings = { [weak self] in self?.settingsWindow.show() }
     }
 
     private func registerHotKeys() {
@@ -40,6 +47,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         center.register(keyCode: UInt32(kVK_ANSI_A), modifiers: option) { [weak self] in self?.launcher.toggle() }
         center.register(keyCode: UInt32(kVK_ANSI_C), modifiers: option) { [weak self] in self?.control.toggle() }
         center.register(keyCode: UInt32(kVK_ANSI_J), modifiers: option) { [weak self] in self?.jarvis.toggle() }
+        center.register(keyCode: UInt32(kVK_Tab), modifiers: option) { [weak self] in self?.switcher.advance() }
+        center.register(keyCode: UInt32(kVK_Tab), modifiers: option | UInt32(shiftKey)) { [weak self] in
+            self?.switcher.advance(backwards: true)
+        }
     }
 
     // MARK: - Menu bar

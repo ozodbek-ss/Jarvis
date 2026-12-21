@@ -18,6 +18,8 @@ final class ShellSettings: ObservableObject {
         static let dockMagnify = "dockMagnify"
         static let pinnedApps = "pinnedApps"
         static let tint = "glassTint"
+        static let menuBar = "menuBarEnabled"
+        static let switcher = "switcherEnabled"
     }
 
     /// Jarvis serveri manzili (`jarvis serve`).
@@ -35,6 +37,9 @@ final class ShellSettings: ObservableObject {
     /// Shisha rangi: "clear" (Tahoe standarti) yoki "tinted".
     @Published var glassTint: String { didSet { defaults.set(glassTint, forKey: Key.tint) } }
 
+    /// Tahoe uslubidagi shaffof menyu satri (tizim satrini qoplaydi).
+    @Published var menuBarEnabled: Bool { didSet { defaults.set(menuBarEnabled, forKey: Key.menuBar) } }
+
     private init() {
         let d = UserDefaults.standard
         jarvisURL = d.string(forKey: Key.jarvisURL) ?? "http://127.0.0.1:8000"
@@ -47,6 +52,7 @@ final class ShellSettings: ObservableObject {
         dockMagnify = d.object(forKey: Key.dockMagnify) as? Bool ?? true
         pinnedApps = d.stringArray(forKey: Key.pinnedApps) ?? ShellSettings.defaultPinned()
         glassTint = d.string(forKey: Key.tint) ?? "clear"
+        menuBarEnabled = d.object(forKey: Key.menuBar) as? Bool ?? true
     }
 
     static func defaultPinned() -> [String] {

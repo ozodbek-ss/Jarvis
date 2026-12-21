@@ -122,11 +122,11 @@ struct ResultRow: View {
                 } else {
                     Image(systemName: result.symbol ?? "circle")
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(selected ? Color.accentColor : Color.white)
+                        .foregroundStyle(Color.primary)
                         .frame(width: 30, height: 30)
                         .background(
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(selected ? Color.white : Color.accentColor.opacity(0.9))
+                                .fill(Color.primary.opacity(0.10))
                         )
                 }
             }
@@ -138,26 +138,26 @@ struct ResultRow: View {
                     .lineLimit(1)
                 Text(result.subtitle)
                     .font(.system(size: 11.5))
-                    .foregroundStyle(selected ? Color.white.opacity(0.8) : Color.secondary)
+                    .foregroundStyle(Color.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             Spacer(minLength: 8)
             Text(result.kind.rawValue)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(selected ? Color.white.opacity(0.85) : Color.secondary)
+                .foregroundStyle(Color.secondary)
             if selected {
                 Image(systemName: "return")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color.white.opacity(0.85))
+                    .foregroundStyle(Color.secondary)
             }
         }
-        .foregroundStyle(selected ? Color.white : Color.primary)
+        .foregroundStyle(Color.primary)
         .padding(.horizontal, 12)
         .frame(height: height)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(selected ? Color.accentColor : Color.clear)
+                .fill(selected ? Color.primary.opacity(0.12) : Color.clear)
         )
     }
 }

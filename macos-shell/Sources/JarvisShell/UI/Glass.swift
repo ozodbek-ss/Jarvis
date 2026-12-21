@@ -41,7 +41,7 @@ struct LiquidGlass: ViewModifier {
                         shape.fill(dark ? Color(white: 0.15).opacity(0.94) : Color(white: 0.97).opacity(0.94))
                     } else {
                         VisualEffect(material: material)
-                        shape.fill(dark ? Color.white.opacity(0.04) : Color.white.opacity(0.22))
+                        shape.fill(dark ? Color.white.opacity(0.02) : Color.white.opacity(0.12))
                     }
                     if settings.glassTint == "tinted" {
                         shape.fill(Color.accentColor.opacity(0.14))
@@ -49,7 +49,7 @@ struct LiquidGlass: ViewModifier {
                     // Yuqoridan tushgan yorug'lik
                     shape.fill(
                         LinearGradient(
-                            colors: [Color.white.opacity(dark ? 0.10 : 0.30), Color.white.opacity(0)],
+                            colors: [Color.white.opacity(dark ? 0.06 : 0.16), Color.white.opacity(0)],
                             startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.45)
                         )
                     )
@@ -62,21 +62,21 @@ struct LiquidGlass: ViewModifier {
                     shape.strokeBorder(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(dark ? 0.55 : 0.85),
-                                Color.white.opacity(dark ? 0.10 : 0.25),
-                                Color.white.opacity(dark ? 0.04 : 0.10),
-                                Color.white.opacity(dark ? 0.30 : 0.55),
+                                Color.white.opacity(dark ? 0.42 : 0.70),
+                                Color.white.opacity(dark ? 0.06 : 0.18),
+                                Color.white.opacity(dark ? 0.02 : 0.08),
+                                Color.white.opacity(dark ? 0.22 : 0.40),
                             ],
                             startPoint: .topLeading, endPoint: .bottomTrailing
                         ),
-                        lineWidth: 1
+                        lineWidth: 0.7
                     )
                     // Tashqi ingichka chiziq
-                    shape.stroke(Color.black.opacity(dark ? 0.45 : 0.10), lineWidth: 0.5)
+                    shape.stroke(Color.black.opacity(dark ? 0.30 : 0.06), lineWidth: 0.5)
                 }
                 .allowsHitTesting(false)
             }
-            .shadow(color: .black.opacity(shadow ? (dark ? 0.40 : 0.18) : 0), radius: 22, x: 0, y: 10)
+            .shadow(color: .black.opacity(shadow ? (dark ? 0.28 : 0.12) : 0), radius: 26, x: 0, y: 12)
     }
 }
 
