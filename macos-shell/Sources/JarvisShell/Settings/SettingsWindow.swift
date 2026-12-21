@@ -5,7 +5,6 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var settings: ShellSettings
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var systemDockHidden = SystemActions.isSystemDockHidden
     @State private var loginError: String?
     @State private var wallpaperStatus: String?
     @State private var axTrusted = AX.isTrusted
@@ -59,8 +58,9 @@ struct SettingsView: View {
                     Slider(value: $settings.dockIconSize, in: 36...76, step: 2)
                     Text("\(Int(settings.dockIconSize))").monospacedDigit().frame(width: 28)
                 }
-                Toggle("Tizim Dock'ini yashirish", isOn: $systemDockHidden)
-                    .onChange(of: systemDockHidden) { _, hidden in SystemActions.setSystemDockHidden(hidden) }
+                Toggle("Tizim Dock'ini yashirish (chiqishda qaytadi)", isOn: $settings.hideSystemDock)
+                    .onChange(of: settings.hideSystemDock) { _, _ in applySystemDock() }
+                    .onChange(of: settings.dockEnabled) { _, _ in applySystemDock() }
                 Button("Dock'ni standart holatga qaytarish") {
                     settings.pinnedApps = ShellSettings.defaultPinned()
                 }
@@ -106,6 +106,11 @@ struct SettingsView: View {
                 .padding(.vertical, 2)
                 .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.08)))
         }
+    }
+
+    private func applySystemDock() {
+        let hide = settings.hideSystemDock && settings.dockEnabled
+        if hide != SystemActions.isSystemDockHidden { SystemActions.setSystemDockHidden(hide) }
     }
 
     private func setWallpaper(_ variant: TahoeWallpaper.Variant) {

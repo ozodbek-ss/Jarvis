@@ -23,6 +23,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         registerHotKeys()
         dock.start()
         menuBar.start()
+        applySystemDockVisibility()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        // Foydalanuvchi Dock'siz qolib ketmasin.
+        if SystemActions.isSystemDockHidden { SystemActions.setSystemDockHidden(false) }
+    }
+
+    /// Bizning Dock yoqilgan bo'lsa, tizim Dock'ini yashiradi; aks holda qaytaradi.
+    func applySystemDockVisibility() {
+        let shouldHide = settings.hideSystemDock && settings.dockEnabled
+        if shouldHide != SystemActions.isSystemDockHidden {
+            SystemActions.setSystemDockHidden(shouldHide)
+        }
     }
 
     // MARK: - Wiring
@@ -91,7 +105,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func openControl() { control.show() }
     @objc private func openJarvis() { jarvis.show(asking: nil) }
     @objc private func openSettings() { settingsWindow.show() }
-    @objc private func toggleDock() { settings.dockEnabled.toggle() }
+    @objc private func toggleDock() {
+        settings.dockEnabled.toggle()
+        applySystemDockVisibility()
+    }
     @objc private func quit() { NSApp.terminate(nil) }
 }
 

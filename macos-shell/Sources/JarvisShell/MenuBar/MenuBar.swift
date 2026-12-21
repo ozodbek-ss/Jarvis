@@ -105,9 +105,13 @@ struct MenuBarView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
-            // Tahoe: menyu satri to'liq shaffof, faqat matn o'qilishi uchun yengil soya.
-            LinearGradient(colors: [Color.black.opacity(0.16), Color.black.opacity(0)],
-                           startPoint: .top, endPoint: .bottom)
+            // Ostidagi tizim menyu satri ko'rinmasligi uchun kuchli xiralashtirish,
+            // ustidan Tahoe'dagidek yengil, deyarli shaffof tus.
+            ZStack {
+                VisualEffect(material: .menu)
+                LinearGradient(colors: [Color.black.opacity(0.22), Color.black.opacity(0.10)],
+                               startPoint: .top, endPoint: .bottom)
+            }
         )
         .environment(\.colorScheme, .dark)
     }

@@ -20,6 +20,7 @@ final class ShellSettings: ObservableObject {
         static let tint = "glassTint"
         static let menuBar = "menuBarEnabled"
         static let switcher = "switcherEnabled"
+        static let hideSystemDock = "hideSystemDock"
     }
 
     /// Jarvis serveri manzili (`jarvis serve`).
@@ -40,6 +41,9 @@ final class ShellSettings: ObservableObject {
     /// Tahoe uslubidagi shaffof menyu satri (tizim satrini qoplaydi).
     @Published var menuBarEnabled: Bool { didSet { defaults.set(menuBarEnabled, forKey: Key.menuBar) } }
 
+    /// Ilova ishlayotganda tizim Dock'ini yashirish (chiqishda qaytariladi).
+    @Published var hideSystemDock: Bool { didSet { defaults.set(hideSystemDock, forKey: Key.hideSystemDock) } }
+
     private init() {
         let d = UserDefaults.standard
         jarvisURL = d.string(forKey: Key.jarvisURL) ?? "http://127.0.0.1:8000"
@@ -53,6 +57,7 @@ final class ShellSettings: ObservableObject {
         pinnedApps = d.stringArray(forKey: Key.pinnedApps) ?? ShellSettings.defaultPinned()
         glassTint = d.string(forKey: Key.tint) ?? "clear"
         menuBarEnabled = d.object(forKey: Key.menuBar) as? Bool ?? true
+        hideSystemDock = d.object(forKey: Key.hideSystemDock) as? Bool ?? true
     }
 
     static func defaultPinned() -> [String] {

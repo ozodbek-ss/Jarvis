@@ -19,7 +19,8 @@ final class DockController: NSObject {
             DockView(model: self.model, settings: self.settings, onOpenLauncher: { [weak self] in self?.onOpenLauncher?() })
         }
         p.hideOnResignKey = false
-        p.panel.level = .floating
+        // Tizim Dock'idan yuqorida turishi kerak, aks holda uning ostida qoladi.
+        p.panel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.dockWindow)) + 1)
         p.panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         floating = p
 
