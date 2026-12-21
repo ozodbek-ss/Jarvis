@@ -9,8 +9,8 @@ final class SearchController {
         get { model.onOpenLauncher }
         set { model.onOpenLauncher = newValue }
     }
-    var onAskJarvis: ((String) -> Void)?
     var onOpenControlCenter: (() -> Void)?
+    var onOpenSettings: ((String?) -> Void)?
 
     private let size = NSSize(width: 820, height: 600)
 
@@ -23,11 +23,8 @@ final class SearchController {
 
     init() {
         model.onDone = { [weak self] in self?.hide() }
-        model.onAskJarvis = { [weak self] question in
-            self?.hide()
-            self?.onAskJarvis?(question)
-        }
         model.onOpenControlCenter = { [weak self] in self?.onOpenControlCenter?() }
+        model.onOpenSettings = { [weak self] pane in self?.onOpenSettings?(pane) }
     }
 
     func toggle() { floating.isVisible ? hide() : show() }

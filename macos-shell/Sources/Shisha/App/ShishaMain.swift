@@ -1,8 +1,8 @@
 import AppKit
 
-// Jarvis Shell — macOS 14 Sonoma uchun Tahoe 26 uslubidagi qobiq.
+// Shisha — macOS 14 Sonoma uchun Tahoe 26 uslubidagi to'liq qobiq.
 @main
-enum JarvisShellMain {
+enum ShishaMain {
     @MainActor
     static func main() {
         let app = NSApplication.shared

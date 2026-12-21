@@ -8,9 +8,6 @@ final class ShellSettings: ObservableObject {
     private let defaults = UserDefaults.standard
 
     private enum Key {
-        static let jarvisURL = "jarvisURL"
-        static let jarvisModel = "jarvisModel"
-        static let jarvisAPIKey = "jarvisAPIKey"
         static let reduceEffects = "reduceEffects"
         static let dockEnabled = "dockEnabled"
         static let dockAutoHide = "dockAutoHide"
@@ -19,15 +16,14 @@ final class ShellSettings: ObservableObject {
         static let pinnedApps = "pinnedApps"
         static let tint = "glassTint"
         static let menuBar = "menuBarEnabled"
-        static let switcher = "switcherEnabled"
         static let hideSystemDock = "hideSystemDock"
+        static let tiling = "windowTiling"
+        static let clipboard = "clipboardHistory"
+        static let showSeconds = "clockSeconds"
+        static let firstRunDone = "firstRunDone"
+        static let wallpaperVariant = "wallpaperVariant"
     }
 
-    /// Jarvis serveri manzili (`jarvis serve`).
-    @Published var jarvisURL: String { didSet { defaults.set(jarvisURL, forKey: Key.jarvisURL) } }
-    /// Bo'sh bo'lsa, serverdagi birinchi model olinadi.
-    @Published var jarvisModel: String { didSet { defaults.set(jarvisModel, forKey: Key.jarvisModel) } }
-    @Published var jarvisAPIKey: String { didSet { defaults.set(jarvisAPIKey, forKey: Key.jarvisAPIKey) } }
     /// Kuchsiz grafika uchun: xiralashtirish o'rniga yarim shaffof rang.
     @Published var reduceEffects: Bool { didSet { defaults.set(reduceEffects, forKey: Key.reduceEffects) } }
     @Published var dockEnabled: Bool { didSet { defaults.set(dockEnabled, forKey: Key.dockEnabled) } }
@@ -37,18 +33,20 @@ final class ShellSettings: ObservableObject {
     @Published var pinnedApps: [String] { didSet { defaults.set(pinnedApps, forKey: Key.pinnedApps) } }
     /// Shisha rangi: "clear" (Tahoe standarti) yoki "tinted".
     @Published var glassTint: String { didSet { defaults.set(glassTint, forKey: Key.tint) } }
-
-    /// Tahoe uslubidagi shaffof menyu satri (tizim satrini qoplaydi).
+    /// Tahoe uslubidagi menyu satri (tizim satrini qoplaydi).
     @Published var menuBarEnabled: Bool { didSet { defaults.set(menuBarEnabled, forKey: Key.menuBar) } }
-
     /// Ilova ishlayotganda tizim Dock'ini yashirish (chiqishda qaytariladi).
     @Published var hideSystemDock: Bool { didSet { defaults.set(hideSystemDock, forKey: Key.hideSystemDock) } }
+    /// ⌃⌥ + strelkalar bilan oynalarni joylashtirish.
+    @Published var windowTiling: Bool { didSet { defaults.set(windowTiling, forKey: Key.tiling) } }
+    @Published var clipboardHistory: Bool { didSet { defaults.set(clipboardHistory, forKey: Key.clipboard) } }
+    @Published var clockSeconds: Bool { didSet { defaults.set(clockSeconds, forKey: Key.showSeconds) } }
+    @Published var firstRunDone: Bool { didSet { defaults.set(firstRunDone, forKey: Key.firstRunDone) } }
+    /// "dark" yoki "light".
+    @Published var wallpaperVariant: String { didSet { defaults.set(wallpaperVariant, forKey: Key.wallpaperVariant) } }
 
     private init() {
         let d = UserDefaults.standard
-        jarvisURL = d.string(forKey: Key.jarvisURL) ?? "http://127.0.0.1:8000"
-        jarvisModel = d.string(forKey: Key.jarvisModel) ?? ""
-        jarvisAPIKey = d.string(forKey: Key.jarvisAPIKey) ?? ""
         reduceEffects = d.object(forKey: Key.reduceEffects) as? Bool ?? false
         dockEnabled = d.object(forKey: Key.dockEnabled) as? Bool ?? true
         dockAutoHide = d.object(forKey: Key.dockAutoHide) as? Bool ?? false
@@ -58,6 +56,11 @@ final class ShellSettings: ObservableObject {
         glassTint = d.string(forKey: Key.tint) ?? "clear"
         menuBarEnabled = d.object(forKey: Key.menuBar) as? Bool ?? true
         hideSystemDock = d.object(forKey: Key.hideSystemDock) as? Bool ?? true
+        windowTiling = d.object(forKey: Key.tiling) as? Bool ?? true
+        clipboardHistory = d.object(forKey: Key.clipboard) as? Bool ?? true
+        clockSeconds = d.object(forKey: Key.showSeconds) as? Bool ?? false
+        firstRunDone = d.object(forKey: Key.firstRunDone) as? Bool ?? false
+        wallpaperVariant = d.string(forKey: Key.wallpaperVariant) ?? "dark"
     }
 
     static func defaultPinned() -> [String] {

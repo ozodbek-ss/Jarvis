@@ -59,7 +59,7 @@ final class ControlModel: ObservableObject {
 /// Tahoe 26 Boshqaruv markazi: alohida shisha modullar to'ri.
 struct ControlCenterView: View {
     @ObservedObject var model: ControlModel
-    var onJarvis: () -> Void
+    var onWidgets: () -> Void
     var onSettings: () -> Void
     var onClose: () -> Void
 
@@ -94,7 +94,7 @@ struct ControlCenterView: View {
             HStack(spacing: spacing) {
                 squareButton(symbol: "camera.viewfinder", title: "Ekran rasmi") { onClose(); SystemActions.screenshot() }
                 squareButton(symbol: "moon.zzz.fill", title: "Uyqu") { onClose(); SystemActions.sleep() }
-                squareButton(symbol: "sparkles", title: "Jarvis") { onClose(); onJarvis() }
+                squareButton(symbol: "square.grid.2x2", title: "Vidjetlar") { onClose(); onWidgets() }
                 squareButton(symbol: "gearshape.fill", title: "Sozlamalar") { onClose(); onSettings() }
             }
         }
@@ -225,7 +225,7 @@ struct ControlCenterView: View {
 
 @MainActor
 final class ControlCenterController {
-    var onOpenJarvis: (() -> Void)?
+    var onOpenWidgets: (() -> Void)?
     var onOpenSettings: (() -> Void)?
 
     private let model = ControlModel()
@@ -235,7 +235,7 @@ final class ControlCenterController {
         let p = FloatingPanel(size: size) {
             ControlCenterView(
                 model: self.model,
-                onJarvis: { [weak self] in self?.onOpenJarvis?() },
+                onWidgets: { [weak self] in self?.onOpenWidgets?() },
                 onSettings: { [weak self] in self?.onOpenSettings?() },
                 onClose: { [weak self] in self?.hide() }
             )

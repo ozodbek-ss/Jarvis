@@ -9,7 +9,6 @@ struct SearchResult: Identifiable {
         case action = "Amal"
         case clipboard = "Bufer"
         case web = "Internet"
-        case jarvis = "Jarvis"
     }
 
     let id: String
@@ -48,7 +47,7 @@ enum SearchMode: String, CaseIterable, Identifiable {
 
     var placeholder: String {
         switch self {
-        case .all: return "Spotlight qidiruvi yoki Jarvis'dan so'rang"
+        case .all: return "Spotlight qidiruvi"
         case .apps: return "Ilovalarni qidirish"
         case .files: return "Fayllarni qidirish"
         case .actions: return "Amallarni qidirish"
@@ -67,8 +66,8 @@ final class SearchModel: NSObject, ObservableObject {
 
     var onDone: (() -> Void)?
     var onOpenLauncher: (() -> Void)?
-    var onAskJarvis: ((String) -> Void)?
     var onOpenControlCenter: (() -> Void)?
+    var onOpenSettings: ((String?) -> Void)?
 
     private var fileResults: [SearchResult] = []
     private var metadataQuery: NSMetadataQuery?
@@ -95,7 +94,7 @@ final class SearchModel: NSObject, ObservableObject {
 
     func activate(_ result: SearchResult) {
         result.perform()
-        if result.kind != .jarvis { onDone?() }
+        onDone?()
     }
 
     // MARK: Building results
@@ -140,10 +139,6 @@ final class SearchModel: NSObject, ObservableObject {
             }
             if mode == .all && !q.isEmpty {
                 let ask = q
-                out.append(SearchResult(id: "jarvis", kind: .jarvis, title: "Jarvis'dan so'rash: \(q)",
-                                        subtitle: "Mahalliy AI yordamchi", symbol: "sparkles") { [weak self] in
-                    self?.onAskJarvis?(ask)
-                })
                 out.append(SearchResult(id: "web", kind: .web, title: "Internetda qidirish: \(q)",
                                         subtitle: "Brauzerda ochiladi", symbol: "globe") {
                     var c = URLComponents(string: "https://www.google.com/search")!
@@ -186,7 +181,11 @@ final class SearchModel: NSObject, ObservableObject {
             Action(title: "Uyqu rejimi", keywords: ["sleep", "uxla"], symbol: "moon.zzz.fill") { SystemActions.sleep() },
             Action(title: "Ekran rasmi", keywords: ["screenshot", "skrinshot", "rasm"], symbol: "camera.viewfinder") { SystemActions.screenshot() },
             Action(title: "Qorong'i rejimni almashtirish", keywords: ["dark", "tun", "qorong"], symbol: "circle.lefthalf.filled") { SystemAppearance.setDark(!SystemAppearance.isDark) },
-            Action(title: "Tizim sozlamalari", keywords: ["settings", "sozlama", "preferences"], symbol: "gearshape.fill") { SystemActions.openSystemSettings() },
+            Action(title: "Sozlamalar", keywords: ["settings", "sozlama", "preferences", "nastroyki"], symbol: "gearshape.fill") { [weak self] in self?.onOpenSettings?(nil) },
+            Action(title: "Wi-Fi sozlamalari", keywords: ["wifi", "internet", "tarmoq"], symbol: "wifi") { [weak self] in self?.onOpenSettings?("wifi") },
+            Action(title: "Bluetooth sozlamalari", keywords: ["bluetooth"], symbol: "dot.radiowaves.left.and.right") { [weak self] in self?.onOpenSettings?("bluetooth") },
+            Action(title: "Oboy", keywords: ["wallpaper", "oboy", "fon"], symbol: "photo.on.rectangle") { [weak self] in self?.onOpenSettings?("wallpaper") },
+            Action(title: "Bu Mac haqida", keywords: ["about", "haqida", "mac"], symbol: "laptopcomputer") { [weak self] in self?.onOpenSettings?("about") },
             Action(title: "Savatni ochish", keywords: ["trash", "savat", "korzina"], symbol: "trash.fill") { SystemActions.openTrash() },
             Action(title: "Savatni bo'shatish", keywords: ["empty trash", "tozalash"], symbol: "trash.slash.fill") { SystemActions.emptyTrash() },
             Action(title: "Bufer tarixi", keywords: ["clipboard", "bufer", "nusxa"], symbol: "list.clipboard") { [weak self] in

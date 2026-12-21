@@ -8,7 +8,7 @@ enum TahoeWallpaper {
     static func install(_ variant: Variant) -> String? {
         let fm = FileManager.default
         guard let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return "Papka topilmadi" }
-        let dir = support.appendingPathComponent("JarvisShell", isDirectory: true)
+        let dir = support.appendingPathComponent("Shisha", isDirectory: true)
         do {
             try fm.createDirectory(at: dir, withIntermediateDirectories: true)
             for screen in NSScreen.screens {

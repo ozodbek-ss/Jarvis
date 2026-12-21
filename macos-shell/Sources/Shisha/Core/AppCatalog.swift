@@ -111,7 +111,7 @@ final class AppCatalog: ObservableObject {
         let config = NSWorkspace.OpenConfiguration()
         config.activates = true
         NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path), configuration: config) { _, error in
-            if let error { NSLog("JarvisShell: ochilmadi \(path): \(error.localizedDescription)") }
+            if let error { NSLog("Shisha: ochilmadi \(path): \(error.localizedDescription)") }
         }
     }
 

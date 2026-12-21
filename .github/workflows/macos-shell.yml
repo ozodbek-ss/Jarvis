@@ -1,4 +1,4 @@
-name: macOS Shell
+name: Shisha (macOS)
 
 on:
   push:
@@ -37,22 +37,22 @@ jobs:
           ./build.sh
       - name: Zip app
         working-directory: macos-shell/build
-        run: ditto -c -k --keepParent "Jarvis Shell.app" JarvisShell-intel.zip
+        run: ditto -c -k --keepParent "Shisha.app" Shisha-intel.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: JarvisShell-intel
-          path: macos-shell/build/JarvisShell-intel.zip
+          name: Shisha-intel
+          path: macos-shell/build/Shisha-intel.zip
       - name: Publish download (prerelease)
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG=jarvis-shell-latest
-          ZIP=macos-shell/build/JarvisShell-intel.zip
+          TAG=shisha-latest
+          ZIP=macos-shell/build/Shisha-intel.zip
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ZIP" --clobber
           else
             gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --prerelease \
-              --title "Jarvis Shell (Intel, macOS 14+)" \
-              --notes "Tahoe uslubidagi qobiq. Zip'ni oching, Jarvis Shell.app ni Applications'ga ko'chiring, o'ng tugma → Open."
+              --title "Shisha (Intel, macOS 14+)" \
+              --notes "Tahoe uslubidagi qobiq. Zip'ni oching, Shisha.app ni ~/Applications ga ko‘chiring."
           fi

@@ -21,7 +21,7 @@ final class MenuBarModel: NSObject, ObservableObject {
             self, selector: #selector(appActivated(_:)),
             name: NSWorkspace.didActivateApplicationNotification, object: nil
         )
-        let t = Timer(timeInterval: 5, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
+        let t = Timer(timeInterval: 1, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
         t.tolerance = 1
         RunLoop.main.add(t, forMode: .common)
         clock = t
@@ -77,7 +77,7 @@ struct MenuBarView: View {
     var onAppMenu: (Int, CGRect) -> Void
     var onSearch: () -> Void
     var onControlCenter: () -> Void
-    var onJarvis: () -> Void
+    var onWidgets: () -> Void
 
     var body: some View {
         HStack(spacing: 2) {
@@ -93,14 +93,13 @@ struct MenuBarView: View {
                     .opacity(0.8)
             }
             Spacer(minLength: 10)
-            item(symbol: "sparkles") { _ in onJarvis() }
             if let b = model.battery {
                 item(title: "\(b.percent)%", trailingSymbol: b.charging ? "battery.100.bolt" : batterySymbol(b.percent)) { _ in onControlCenter() }
             }
             item(symbol: model.wifiOn ? "wifi" : "wifi.slash") { _ in onControlCenter() }
             item(symbol: "magnifyingglass") { _ in onSearch() }
             item(symbol: "switch.2") { _ in onControlCenter() }
-            item(title: clockText) { _ in onControlCenter() }
+            item(title: clockText) { _ in onWidgets() }
                 .padding(.trailing, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -119,7 +118,7 @@ struct MenuBarView: View {
     private var clockText: String {
         let f = DateFormatter()
         f.locale = Locale(identifier: "uz_Latn_UZ")
-        f.dateFormat = "EEE d-MMM  HH:mm"
+        f.dateFormat = ShellSettings.shared.clockSeconds ? "EEE d-MMM  HH:mm:ss" : "EEE d-MMM  HH:mm"
         return f.string(from: model.now)
     }
 
@@ -180,7 +179,7 @@ private struct MenuBarItemView: View {
 final class MenuBarController: NSObject {
     var onSearch: (() -> Void)?
     var onControlCenter: (() -> Void)?
-    var onJarvis: (() -> Void)?
+    var onWidgets: (() -> Void)?
     var onShellSettings: (() -> Void)?
 
     private let model = MenuBarModel()
@@ -196,7 +195,7 @@ final class MenuBarController: NSObject {
                 onAppMenu: { [weak self] index, rect in self?.showAppMenu(index, at: rect) },
                 onSearch: { [weak self] in self?.onSearch?() },
                 onControlCenter: { [weak self] in self?.onControlCenter?() },
-                onJarvis: { [weak self] in self?.onJarvis?() }
+                onWidgets: { [weak self] in self?.onWidgets?() }
             )
         }
         p.hideOnResignKey = false
@@ -252,7 +251,7 @@ final class MenuBarController: NSObject {
         menu.addItem(.separator())
         add("Tizim sozlamalari…", #selector(systemSettings))
         add("App Store…", #selector(appStore))
-        add("Jarvis Shell sozlamalari…", #selector(shellSettings))
+        add("Shisha sozlamalari…", #selector(shellSettings))
         menu.addItem(.separator())
         add("Majburan chiqish…", #selector(forceQuit))
         menu.addItem(.separator())

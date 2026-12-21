@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "JarvisShell",
+    name: "Shisha",
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
-            name: "JarvisShell",
-            path: "Sources/JarvisShell",
+            name: "Shisha",
+            path: "Sources/Shisha",
             linkerSettings: [
                 .linkedFramework("Carbon"),
                 .linkedFramework("CoreWLAN"),

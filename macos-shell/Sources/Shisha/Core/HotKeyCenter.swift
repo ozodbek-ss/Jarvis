@@ -21,7 +21,7 @@ final class HotKeyCenter {
             refs.append(ref)
             handlers[id] = handler
         } else {
-            NSLog("JarvisShell: hotkey \(keyCode) ro'yxatdan o'tmadi (\(status))")
+            NSLog("Shisha: hotkey \(keyCode) ro'yxatdan o'tmadi (\(status))")
         }
     }
 
@@ -33,11 +33,11 @@ final class HotKeyCenter {
         guard !installed else { return }
         installed = true
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), jarvisShellHotKeyHandler, 1, &spec, nil, nil)
+        InstallEventHandler(GetApplicationEventTarget(), shishaHotKeyHandler, 1, &spec, nil, nil)
     }
 }
 
-private func jarvisShellHotKeyHandler(_ next: EventHandlerCallRef?, _ event: EventRef?, _ user: UnsafeMutableRawPointer?) -> OSStatus {
+private func shishaHotKeyHandler(_ next: EventHandlerCallRef?, _ event: EventRef?, _ user: UnsafeMutableRawPointer?) -> OSStatus {
     guard let event else { return OSStatus(eventNotHandledErr) }
     var hotKeyID = EventHotKeyID()
     let status = GetEventParameter(

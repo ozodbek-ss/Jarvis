@@ -99,7 +99,7 @@ enum SystemWiFi {
     static var networkName: String? { iface?.ssid() }
 
     static func set(_ on: Bool) {
-        do { try iface?.setPower(on) } catch { NSLog("JarvisShell: Wi-Fi: \(error.localizedDescription)") }
+        do { try iface?.setPower(on) } catch { NSLog("Shisha: Wi-Fi: \(error.localizedDescription)") }
     }
 }
 
@@ -131,7 +131,7 @@ enum SystemAppearance {
         let source = "tell application \"System Events\" to tell appearance preferences to set dark mode to \(dark ? "true" : "false")"
         var error: NSDictionary?
         NSAppleScript(source: source)?.executeAndReturnError(&error)
-        if let error { NSLog("JarvisShell: qorong'i rejim: \(error)") }
+        if let error { NSLog("Shisha: qorong'i rejim: \(error)") }
     }
 }
 
@@ -194,7 +194,7 @@ enum SystemActions {
         let source = "tell application \"System Events\" to \(command)"
         var error: NSDictionary?
         NSAppleScript(source: source)?.executeAndReturnError(&error)
-        if let error { NSLog("JarvisShell: \(command): \(error)") }
+        if let error { NSLog("Shisha: \(command): \(error)") }
     }
 
     static func emptyTrash() {
@@ -230,7 +230,7 @@ enum SystemActions {
             p.waitUntilExit()
             return p.terminationStatus
         } catch {
-            NSLog("JarvisShell: \(path) ishga tushmadi: \(error.localizedDescription)")
+            NSLog("Shisha: \(path) ishga tushmadi: \(error.localizedDescription)")
             return -1
         }
     }
