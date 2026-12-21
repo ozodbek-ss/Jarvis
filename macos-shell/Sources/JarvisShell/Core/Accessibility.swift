@@ -61,7 +61,7 @@ final class AXMenuBridge: NSObject {
                 if menu.items.last.map({ !$0.isSeparatorItem }) ?? false { menu.addItem(.separator()) }
                 continue
             }
-            let item = NSMenuItem(title: title, action: #selector(perform(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: title, action: #selector(performAXItem(_:)), keyEquivalent: "")
             item.target = self
             item.isEnabled = AX.attribute(child, kAXEnabledAttribute) ?? true
             if let mark: String = AX.attribute(child, kAXMenuItemMarkCharAttribute), !mark.isEmpty {
@@ -86,7 +86,7 @@ final class AXMenuBridge: NSObject {
         return menu
     }
 
-    @objc private func perform(_ sender: NSMenuItem) {
+    @objc private func performAXItem(_ sender: NSMenuItem) {
         guard let element = actions[sender.tag] else { return }
         DispatchQueue.main.async { AX.press(element) }
     }
