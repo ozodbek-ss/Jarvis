@@ -1,0 +1,44 @@
+name: macOS Shell
+
+on:
+  push:
+    paths:
+      - 'macos-shell/**'
+      - '.github/workflows/macos-shell.yml'
+  pull_request:
+    paths:
+      - 'macos-shell/**'
+      - '.github/workflows/macos-shell.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (Xcode ${{ matrix.xcode }})
+    runs-on: macos-14
+    strategy:
+      fail-fast: false
+      matrix:
+        xcode: ['15.4', '16.2']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+      - name: Build Intel app
+        working-directory: macos-shell
+        env:
+          ARCH: x86_64
+        run: |
+          swift --version
+          ./build.sh
+      - name: Zip app
+        if: matrix.xcode == '16.2'
+        working-directory: macos-shell/build
+        run: ditto -c -k --keepParent "Jarvis Shell.app" JarvisShell-intel.zip
+      - uses: actions/upload-artifact@v4
+        if: matrix.xcode == '16.2'
+        with:
+          name: JarvisShell-intel
+          path: macos-shell/build/JarvisShell-intel.zip
