@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -42,3 +42,17 @@ jobs:
         with:
           name: JarvisShell-intel
           path: macos-shell/build/JarvisShell-intel.zip
+      - name: Publish download (prerelease)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=jarvis-shell-latest
+          ZIP=macos-shell/build/JarvisShell-intel.zip
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" --clobber
+          else
+            gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --prerelease \
+              --title "Jarvis Shell (Intel, macOS 14+)" \
+              --notes "Tahoe uslubidagi qobiq. Zip'ni oching, Jarvis Shell.app ni Applications'ga ko'chiring, o'ng tugma → Open."
+          fi
