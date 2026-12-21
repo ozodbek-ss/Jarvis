@@ -16,16 +16,18 @@ permissions:
 
 jobs:
   build:
-    name: Build (Xcode ${{ matrix.xcode }})
-    runs-on: macos-14
-    strategy:
-      fail-fast: false
-      matrix:
-        xcode: ['15.4', '16.2']
+    name: Build (Intel, Sonoma target)
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+        # Sonoma 14.8 da ishlaydigan eng yangi Xcode — 16.2. Shunga yaqinini tanlaymiz.
+        run: |
+          ls -d /Applications/Xcode_*.app || true
+          for v in 16.2 16.1 16.0 16.3 16.4; do
+            if [ -d "/Applications/Xcode_$v.app" ]; then sudo xcode-select -s "/Applications/Xcode_$v.app"; break; fi
+          done
+          xcode-select -p
       - name: Build Intel app
         working-directory: macos-shell
         env:
@@ -34,11 +36,9 @@ jobs:
           swift --version
           ./build.sh
       - name: Zip app
-        if: matrix.xcode == '16.2'
         working-directory: macos-shell/build
         run: ditto -c -k --keepParent "Jarvis Shell.app" JarvisShell-intel.zip
       - uses: actions/upload-artifact@v4
-        if: matrix.xcode == '16.2'
         with:
           name: JarvisShell-intel
           path: macos-shell/build/JarvisShell-intel.zip
